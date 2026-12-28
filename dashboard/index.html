@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דשבורד חיפוש עבודה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Frank+Ruhl+Libre:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1f5f9;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--soft:#f8fafc;
+  --navy:#1e3a8a;--navy-d:#172554;--navy-soft:#e0e7ff;
+  --green:#15803d;--green-soft:#dcfce7;--amber:#b45309;--amber-soft:#fef3c7;--red:#b91c1c;--red-soft:#fee2e2;
+  --violet:#6d28d9;--violet-soft:#ede9fe;--blue:#1d4ed8;--blue-soft:#dbeafe;--slate-soft:#f1f5f9;
+  --r:14px;--sh:0 1px 2px rgba(15,23,42,.05),0 1px 3px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Heebo,system-ui,sans-serif;font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 16px 60px}
+.hide{display:none !important}
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.top h1{margin:0;font-size:24px;font-weight:800;color:var(--navy-d);letter-spacing:-.3px}
+.top p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.agentbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ag{display:inline-flex;align-items:center;gap:6px;font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--muted)}
+.ag i{width:7px;height:7px;border-radius:50%;background:#cbd5e1;display:inline-block}
+.ag.ok i{background:#22c55e}.ag.err i{background:#ef4444}
+.tabs{display:flex;gap:4px;background:var(--card);border-radius:12px;padding:4px;box-shadow:var(--sh)}
+.tab{border:none;background:none;border-radius:9px;padding:8px 14px;font-weight:600;font-size:13.5px;color:var(--muted);cursor:pointer}
+.tab.on{background:var(--navy);color:#fff}
+/* cards */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--line)}
+.pad{padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:18px 0}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{padding:14px 16px}
+.kpi .v{font-size:30px;font-weight:800;line-height:1.05}
+.kpi .l{font-size:12.5px;color:var(--muted);margin-top:4px}
+.kpi .v.navy{color:var(--navy)}.kpi .v.blue{color:var(--blue)}.kpi .v.violet{color:var(--violet)}.kpi .v.green{color:var(--green)}
+.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.charts>*{min-width:0}
+.chartbox canvas{max-width:100%}
+@media (max-width:900px){.charts{grid-template-columns:minmax(0,1fr)}}
+.card h2{margin:0 0 10px;font-size:14.5px;font-weight:700}
+.chartbox{height:240px;position:relative}
+.chlinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chlink{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer;color:inherit}
+.chlink:hover{background:#f1f5f9;border-color:#cbd5e1}
+.chlink i{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.chlink b{font-weight:700}
+/* filters */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;margin-bottom:12px;position:sticky;top:0;z-index:6}
+.inp,.sel{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--soft);font-size:13.5px}
+.inp:focus,.sel:focus,textarea:focus{outline:2px solid var(--navy-soft);border-color:#a5b4fc}
+.bar .inp{flex:1 1 240px}
+.count{font-size:12.5px;color:var(--muted)}
+.ms{margin-inline-start:auto}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:500;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.primary:hover{background:var(--navy-d)}
+.btn.sm{padding:4px 9px;font-size:12px;border-radius:8px}
+.btn.danger{color:var(--red)}
+.btn:disabled{opacity:.55;cursor:default}
+.rng{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.rng input{width:90px;accent-color:var(--navy)}
+/* table */
+.tablewrap{overflow-x:auto}
+.tablewrap tbody td{min-width:0!important;white-space:normal!important;overflow-wrap:anywhere}.tablewrap tbody td:first-child{min-width:200px!important}.tablewrap tbody td:nth-child(2){max-width:200px}.tablewrap tbody td:nth-child(3){max-width:220px}
+table{width:100%;border-collapse:collapse}
+thead th{background:var(--soft);color:var(--muted);font-size:12px;font-weight:600;text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:hover{background:#fafbff}
+tbody tr.dim{opacity:.55}
+.co{font-weight:700}
+.ti{margin-top:1px}
+.nt{font-size:12px;color:var(--muted);margin-top:4px;max-width:360px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sub{font-size:12px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;border-radius:999px;padding:2px 8px;font-size:11.5px;line-height:18px;white-space:nowrap;margin:2px 0 0 3px}
+.c-ind{background:var(--navy-soft);color:var(--navy)}
+.c-new{background:var(--amber-soft);color:var(--amber)}
+.c-g{background:var(--green-soft);color:var(--green)}.c-a{background:var(--amber-soft);color:var(--amber)}.c-r{background:var(--red-soft);color:var(--red)}.c-s{background:var(--slate-soft);color:var(--muted)}
+.stsel{border-radius:999px;border:1px solid transparent;padding:4px 8px;font-size:12px;font-weight:600;cursor:pointer}
+.st-חדש{background:var(--slate-soft);color:#334155}.st-הוגש{background:var(--blue-soft);color:var(--blue)}
+.st-משימת{background:var(--amber-soft);color:var(--amber)}.st-ראיון{background:var(--violet-soft);color:var(--violet)}
+.st-הצעה{background:var(--green-soft);color:var(--green)}.st-נדחה{background:var(--red-soft);color:var(--red)}
+.acts{display:flex;flex-wrap:wrap;gap:4px}
+.empty{padding:36px;text-align:center;color:var(--muted)}
+/* studio */
+.studio{display:grid;grid-template-columns:320px minmax(0,1fr);gap:12px;margin-top:18px}
+.studio>*,.grid3>*,.fl{min-width:0}.studio main{grid-template-columns:minmax(0,1fr)}.sel{max-width:100%}
+@media (max-width:980px){.studio{grid-template-columns:minmax(0,1fr)}}
+.drop{display:block;border:2px dashed #cbd5e1;border-radius:12px;padding:16px;text-align:center;cursor:pointer;color:var(--muted);font-size:12.5px}
+.drop:hover{background:var(--soft)}
+.drop b{color:var(--navy);font-size:13.5px}
+.cvitem{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}
+.cvitem.on{border-color:#a5b4fc;background:#f5f7ff}
+.cvitem .nm{font-weight:600}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:700px){.grid3{grid-template-columns:1fr}}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+.fl .sel,.fl .inp,.fl textarea{color:var(--ink)}
+textarea{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--soft);font-size:13.5px;resize:vertical;width:100%}
+.ana{display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:center;margin-top:12px}
+@media (max-width:560px){.ana{grid-template-columns:1fr}}
+.ring{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;margin:auto}
+.ring div{width:82px;height:82px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:24px;font-weight:800}
+.fit{display:grid;grid-template-columns:120px 1fr;gap:14px}
+@media (max-width:560px){.fit{grid-template-columns:1fr}}
+.fit .big{font-size:38px;font-weight:800;text-align:center}
+.fitcols{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px}
+@media (max-width:700px){.fitcols{grid-template-columns:1fr}}
+.fitcols ul{margin:4px 0;padding-inline-start:18px}
+.paper{background:#cbd5e1;border-radius:12px;padding:16px;overflow:auto}
+/* A4 CV page */
+#cvPage{width:210mm;min-height:297mm;max-height:297mm;overflow:hidden;background:#fff;color:#111;margin:0 auto;
+  font-family:'Frank Ruhl Libre',Georgia,'Times New Roman',serif;font-size:11pt;line-height:1.32;padding:12mm 14mm;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+#cvPage .cv-name{font-size:2em;font-weight:700;color:#0f2a5c;line-height:1.1}
+#cvPage .cv-title{font-size:1.12em;font-weight:700;margin-top:2px}
+#cvPage .cv-contact{font-size:.9em;color:#444;margin:2px 0 4px}
+#cvPage a{color:#1d4ed8;text-decoration:underline}
+#cvPage h3{font-size:1.08em;font-weight:700;color:#0f2a5c;border-bottom:1.2px solid #0f2a5c;margin:8px 0 3px;padding-bottom:1px;letter-spacing:.03em}
+#cvPage ul{list-style:square;margin:1px 0 3px;padding-inline-start:1.2em}
+#cvPage li{margin:1px 0}#cvPage li::marker{color:#0f2a5c}
+#cvPage p{margin:1px 0}
+#cvPage .cv-ptitle{font-weight:700;margin-top:4px}
+#cvPage .cv-meta{color:#555;font-size:.92em}
+#cvPage .cv-date{color:#555;font-weight:400}
+/* tracker (kept) */
+.panel{padding:12px;margin:10px 0}
+.form{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (max-width:640px){.form{grid-template-columns:1fr}}
+.form label{display:flex;flex-direction:column;font-size:12.5px;color:var(--muted);gap:3px}
+.form input,.form select,.form textarea,.app select,.app textarea{font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--soft)}
+.form .full{grid-column:1/-1}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.apps{display:grid;gap:8px}
+.app{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:var(--sh)}
+.app .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.app h4{margin:0;font-size:15px}
+.app .meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+.app .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+@media (max-width:640px){.app .grid{grid-template-columns:1fr 1fr}}
+.app .grid label{display:flex;flex-direction:column;font-size:11.5px;color:var(--muted);gap:2px}
+.app textarea{margin-top:6px;min-height:34px}
+.badge{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--slate-soft);white-space:nowrap}
+.badge.ok{background:var(--green-soft);color:var(--green)}.badge.bad{background:var(--red-soft);color:var(--red)}.badge.wait{background:var(--amber-soft);color:var(--amber)}
+.inline{display:none}
+.succ{margin-top:10px}
+.succ summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none;display:flex;align-items:center;gap:8px}
+.succ summary::-webkit-details-marker{display:none}
+.succ .note{font-size:12px;color:var(--muted);margin:6px 0 10px;line-height:1.5}
+.succ .groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.succ .grp{border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+.succ .grp h5{margin:0 0 6px;font-size:13px}
+.succ .srow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12.5px;padding:3px 0}
+.succ .srow .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.succ .track{height:8px;border-radius:99px;background:var(--slate-soft);overflow:hidden}
+.succ .fill{height:100%;background:#059669;border-radius:99px}
+.succ .srow.low{opacity:.5}
+.succ .num{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
+.succ .num b{color:var(--text,#0f172a)}
+.app .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+@media (max-width:640px){.app .metrics{grid-template-columns:1fr 1fr}}
+.app .metrics label{display:flex;flex-direction:column;font-size:11.5px;color:var(--muted);gap:2px;min-width:0}
+.app .metrics input{width:100%}
+.app .mnote{font-size:11px;color:var(--muted);margin-top:3px}
+.msg{font-size:13px;color:var(--green);margin-inline-start:8px}
+.note{font-size:12px;color:var(--muted)}
+.c-con{background:#ecfdf5;color:#047857;cursor:pointer;font-weight:600}
+.c-con:hover{background:#d1fae5}
+.plist{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.plist li{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.plist .pn{font-weight:600}
+/* modal + toast */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal .card{width:100%;max-width:680px;max-height:92vh;overflow:auto}
+.toast{position:fixed;bottom:16px;left:16px;background:var(--ink);color:#fff;border-radius:10px;padding:9px 14px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60}
+/* ── table as cards (narrow screens) ── */
+@media (max-width:1100px){
+  .tablewrap{overflow:visible;background:none;border:none;box-shadow:none}
+  .tablewrap thead{display:none}
+  .tablewrap table,.tablewrap tbody{display:block}
+  .tablewrap tbody tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);margin-bottom:10px;padding:10px 0}
+  .tablewrap tbody td{display:block;border:none;padding:4px 12px;min-width:0!important;white-space:normal!important}
+  .tablewrap tbody td.empty{padding:24px}
+  .tablewrap tbody td:first-child{min-width:0!important}
+  .tablewrap tbody td:not(:first-child):not(.empty)::before{display:block;font-size:11px;color:var(--muted);font-weight:600}
+  .tablewrap tbody td:nth-child(2)::before{content:"מיקום · ניסיון"}
+  .tablewrap tbody td:nth-child(3)::before{content:"סטאק"}
+  .tablewrap tbody td:nth-child(4)::before{content:'קו"ח מומלץ'}
+  .tablewrap tbody td:nth-child(5)::before{content:"מקור"}
+  .tablewrap tbody td:nth-child(6)::before{content:"סטטוס"}
+  .tablewrap tbody td:nth-child(7){padding-top:8px}
+  .nt{max-width:none}
+}
+@media (min-width:761px) and (max-width:1100px){.tablewrap tbody{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.tablewrap tbody tr{margin:0}.tablewrap tbody td.empty{grid-column:1/-1}}
+/* ── mobile ── */
+@media (max-width:760px){
+  .tablewrap tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:4px;row-gap:2px}
+  .tablewrap tbody td:nth-child(1),.tablewrap tbody td:nth-child(3),.tablewrap tbody td:nth-child(7),.tablewrap tbody td.empty{grid-column:1/-1}
+  .tablewrap tbody td:nth-child(1){padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:4px}
+  .tablewrap tbody td:nth-child(7){border-top:1px solid var(--line);margin-top:4px}
+  .tablewrap tbody td{font-size:13px}
+  .tablewrap tbody td:nth-child(1){order:1}.tablewrap tbody td:nth-child(2){order:2}.tablewrap tbody td:nth-child(6){order:3}
+  .tablewrap tbody td:nth-child(3){order:4}.tablewrap tbody td:nth-child(4){order:5}.tablewrap tbody td:nth-child(5){order:6}.tablewrap tbody td:nth-child(7){order:7}
+  .charts .chartbox{height:220px}
+  .wrap{padding:12px 10px 50px}
+  .top{align-items:stretch}
+  .top h1{font-size:20px}
+  .top>div{width:100%}
+  .tabs{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
+  .tab{padding:7px 6px;font-size:12px;line-height:1.25}
+  .studio{grid-template-columns:minmax(0,1fr)}
+  .studio>*,.app .grid>*{min-width:0}
+  .app select,.app input,.app textarea{min-width:0;width:100%}
+  .app{min-width:0}
+  .studio main{grid-template-columns:minmax(0,1fr)}
+  .grid3>*,.fl{min-width:0}
+  .sel{max-width:100%;min-width:0}
+  .kpis{grid-template-columns:repeat(2,1fr)!important;gap:8px;margin:12px 0}
+  .kpi{padding:10px 12px}.kpi .v{font-size:24px}
+  .chartbox{height:200px}
+  .bar{position:static;gap:6px}
+  .bar .inp{flex:1 1 100%}
+  .bar .sel{flex:1 1 46%;min-width:0}
+  .bar .btn{flex:1 1 auto;justify-content:center}
+  .bar .ms{display:none}
+  .nt{max-width:none}
+  .paper{padding:8px}
+  .modal{padding:8px}
+  .app .top{flex-wrap:wrap}
+  .actions .btn{flex:1 1 auto;justify-content:center}
+}
+@media print{
+  @page{size:A4;margin:0}
+  body *{visibility:hidden}
+  #cvPage,#cvPage *{visibility:visible}
+  #cvPage{position:absolute;left:0;top:0;box-shadow:none;margin:0;zoom:1!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>דשבורד חיפוש עבודה</h1>
+      <p>מפתח תוכנה ג'וניור (0–2) · Full-Stack / Frontend / Backend · מרכז / היברידי / מהבית</p>
+      <p id="updated">טוען…</p>
+    </div>
+    <nav class="tabs">
+      <button class="tab on" data-tab="jobs">לוח מעקב משרות</button>
+      <button class="tab" data-tab="studio">ספריית קו"ח וסטודיו התאמה</button>
+      <button class="tab" data-tab="tracker">מעקב הגשות</button>
+    </nav>
+  </div>
+  <div class="agentbar" id="agents"></div>
+
+  <!-- ═════════ TAB 1: jobs ═════════ -->
+  <div id="view-jobs">
+    <section class="kpis">
+      <div class="card kpi"><div class="v navy" id="k-total">—</div><div class="l">סה"כ משרות במעקב</div></div>
+      <div class="card kpi"><div class="v" id="k-new">—</div><div class="l">פתוחות לטיפול ("חדש")</div></div>
+      <div class="card kpi"><div class="v blue" id="k-applied">—</div><div class="l">מועמדויות שהוגשו</div></div>
+      <div class="card kpi"><div class="v violet" id="k-active">—</div><div class="l">תהליכים פעילים (משימות / ראיונות)</div></div>
+      <div class="card kpi"><div class="v green" id="k-cvs">—</div><div class="l">גרסאות קו"ח שמורות</div></div>
+    </section>
+    <section class="charts">
+      <div class="card pad"><h2>ההגשות שלי לפי תשובה</h2><div class="chartbox"><canvas id="chStatus"></canvas></div><div class="chlinks" id="lkStatus"></div></div>
+      <div class="card pad"><h2>משרות לפי מקור / סוכן</h2><div class="chartbox"><canvas id="chSource"></canvas></div><div class="chlinks" id="lkSource"></div></div>
+      <div class="card pad" style="grid-column:1/-1"><h2>התקדמות בתהליכי הגיוס: כמה הגיעו לכל שלב</h2><div class="chartbox"><canvas id="chFunnel"></canvas></div><div class="chlinks" id="lkFunnel"></div></div>
+    </section>
+    <section class="card bar">
+      <input type="search" class="inp" id="q" placeholder="חיפוש חופשי – חברה, תפקיד, טכנולוגיה…">
+      <select class="sel" id="fst"></select>
+      <select class="sel" id="src"><option value="">כל המקורות</option></select>
+      <select class="sel" id="area"><option value="">כל האזורים</option></select>
+      <select class="sel" id="trk"><option value="">פיתוח + תמיכה</option><option value="dev">פיתוח</option><option value="support">תמיכה / Helpdesk</option></select>
+      <select class="sel" id="srt"><option value="new">מהחדשה לישנה</option><option value="score">לפי התאמה</option></select>
+      <label class="rng">מינ' <input type="range" id="min" min="0" max="100" step="5" value="0"><span id="minv">0</span>%</label>
+      <span class="count" id="count"></span>
+      <span class="ms"></span>
+      <label class="rng" style="color:var(--ink)"><input type="checkbox" id="fCon" style="width:auto"> 🤝 רק חברות עם קשרים</label>
+      <button class="btn" id="btnCon">🤝 החיבורים שלי</button>
+      <button class="btn primary" id="btnAdd">+ הוסף משרה</button>
+      <button class="btn" id="btnCsv">⬇ ייצוא CSV</button>
+    </section>
+    <section class="card tablewrap" id="jobsList">
+      <table>
+        <thead><tr><th>חברה ותפקיד</th><th>מיקום · ניסיון</th><th>סטאק</th><th>קו"ח מומלץ להגשה</th><th>מקור</th><th>סטטוס</th><th>פעולות</th></tr></thead>
+        <tbody id="jobRows"><tr><td colspan="7" class="empty">טוען משרות…</td></tr></tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- ═════════ TAB 2: studio ═════════ -->
+  <div id="view-studio" class="hide">
+    <div class="studio">
+      <aside class="card pad" style="height:fit-content">
+        <h2>ספריית קורות חיים</h2>
+        <p class="note" style="margin:0 0 10px">PDF / TXT / MD · הטקסט נשלף שורה אחר שורה ונשמר בענן. הסוכנים בוחרים מבין הגרסאות האלה.</p>
+        <label class="drop"><input type="file" id="cvFiles" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown" multiple class="hide"><b>העלאת קבצים</b><br>אפשר כמה קבצים יחד</label>
+        <div class="note" id="cvUpMsg" style="margin-top:6px"></div>
+        <div id="cvlist"></div>
+      </aside>
+      <main style="display:grid;gap:12px">
+        <section class="card pad">
+          <h2>סטודיו התאמה (XYZ)</h2>
+          <div class="grid3">
+            <label class="fl">משרה<select class="sel" id="sJob"></select></label>
+            <label class="fl">גרסת קו"ח<select class="sel" id="sCv"></select></label>
+            <label class="fl">שפת קו"ח<select class="sel" id="sLang"><option value="auto">כמו המשרה</option><option value="en">English</option><option value="he">עברית</option></select></label>
+          </div>
+          <label class="fl" style="margin-top:10px">תיאור המשרה המלא (מומלץ – משפר מאוד את הדיוק)
+            <textarea id="sJd" rows="5" placeholder="הדבקת דרישות ותחומי אחריות מהמודעה…"></textarea></label>
+          <div class="ana" id="analysis"></div>
+          <div class="actions">
+            <button class="btn primary" id="btnTailor">✨ התאם קו"ח למשרה</button>
+            <span class="note" id="tailorMsg"></span>
+          </div>
+        </section>
+        <section class="card pad hide" id="fitCard"></section>
+        <section class="card pad hide" id="previewWrap">
+          <div class="actions" style="margin:0 0 10px">
+            <h2 style="margin:0">תצוגה מקדימה · עמוד A4 אחד</h2>
+            <span class="ms"></span>
+            <button class="btn sm" id="btnEdit">✎ עריכת טקסט</button>
+            <button class="btn sm" id="btnCopy">העתקת טקסט</button>
+            <button class="btn sm" id="btnPrint">🖨 הדפסה</button>
+            <button class="btn sm primary" id="btnPdf">⬇ שמירה כ־PDF</button>
+          </div>
+          <div class="actions" style="margin:0 0 10px;font-size:13px">
+            <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="withTr"> לצרף גיליון ציונים בסוף ה־PDF</label>
+            <span class="note" id="trInfo">לא הועלה גיליון ציונים</span>
+            <label class="btn sm" style="cursor:pointer">📎 העלאת גיליון ציונים (PDF)<input type="file" id="trFile" accept="application/pdf,.pdf" class="hide"></label>
+          </div>
+          <textarea id="cvEdit" class="hide" rows="14" dir="auto" style="font-family:ui-monospace,monospace;font-size:12.5px;margin-bottom:10px"></textarea>
+          <div class="paper"><div id="cvPage"></div></div>
+          <p class="note">הגופן מוקטן אוטומטית כדי שהכול ייכנס לעמוד אחד. קובץ ה־PDF כולל קישורים לחיצים.</p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ═════════ TAB 3: tracker ═════════ -->
+  <div id="view-tracker" class="hide">
+    <section class="kpis" style="grid-template-columns:repeat(4,1fr)">
+      <div class="card kpi"><div class="v navy" id="t-total">—</div><div class="l">הגשות סה"כ</div></div>
+      <div class="card kpi"><div class="v blue" id="t-week">—</div><div class="l">ב־7 הימים האחרונים</div></div>
+      <div class="card kpi"><div class="v" id="t-wait">—</div><div class="l">ממתינות לתשובה 14+ ימים</div></div>
+      <div class="card kpi"><div class="v green" id="t-pass">—</div><div class="l">עברתי שלב</div></div>
+    </section>
+    <div class="actions">
+      <button class="btn primary" id="t-addbtn">+ הוספת הגשה</button>
+      <button class="btn primary" id="t-csv">⬇ הורדה כ־CSV</button>
+      <button class="btn" id="t-export">⬇ הורדה כ־Excel</button>
+      <a class="btn hide" id="t-gsheet" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none">📊 פתיחה ב־Google Sheets ↗</a>
+      <button class="btn hide" id="t-gssync">⟳ עדכון Google Sheets</button>
+      <span class="msg" id="t-gsmsg"></span>
+      <span class="msg" id="t-msg"></span>
+    </div>
+    <section class="card panel hide" id="t-form">
+      <div class="form">
+        <label>שם החברה<input id="f-company"></label>
+        <label>התפקיד<input id="f-title"></label>
+        <label>תאריך הגשה<input type="date" id="f-date"></label>
+        <label>איך הגשתי<select id="f-how"></select></label>
+        <label>התאמתי קו"ח?<select id="f-tailored"><option></option><option>כן</option><option>לא</option></select></label>
+        <label>גרסת קו"ח<select id="f-cv"></select></label>
+        <label class="full">קישור / הערות<input id="f-notes"></label>
+        <div class="full actions"><button class="btn primary" id="f-save">שמירה</button><button class="btn" id="f-cancel">ביטול</button></div>
+      </div>
+    </section>
+    <section class="card bar" style="margin-top:10px">
+      <input type="search" class="inp" id="tq" placeholder="חיפוש חברה / תפקיד…">
+      <select class="sel" id="tr"><option value="">כל התשובות</option><option value="none">טרם עודכן</option></select>
+      <select class="sel" id="tst"><option value="">כל השלבים</option></select>
+      <button class="btn sm hide" id="tclear">✕ ניקוי סינון</button>
+      <span class="count" id="tcount"></span>
+    </section>
+    <section class="apps" id="apps"><div class="card empty">טוען הגשות…</div></section>
+  </div>
+</div>
+
+<!-- add-job modal -->
+<div class="modal hide" id="modal">
+  <form class="card pad" id="addForm">
+    <h2 style="font-size:17px">הוספת משרה</h2>
+    <div class="form">
+      <label>חברה *<input name="company" required></label>
+      <label>תפקיד *<input name="title" required></label>
+      <label>מיקום<input name="location" placeholder="תל אביב"></label>
+      <label>אופן עבודה<select name="workMode"><option></option><option>היברידי</option><option>מהמשרד</option><option>מהבית</option></select></label>
+      <label>ניסיון נדרש<input name="seniority" placeholder="0–2 שנים"></label>
+      <label>מסלול<select name="track"><option value="dev">פיתוח</option><option value="support">תמיכה / Helpdesk</option></select></label>
+      <label>סטטוס<select name="stage" id="mStage"></select></label>
+      <label>קישור למשרה<input name="url" type="url" dir="ltr" placeholder="https://"></label>
+      <label class="full">הערות<input name="notes"></label>
+      <label class="full">תיאור המשרה (לא חובה – משמש לחישוב ההתאמה ולהתאמת קו"ח)<textarea name="jd" rows="4"></textarea></label>
+      <div class="full actions" style="justify-content:flex-end"><button type="button" class="btn" id="mCancel">ביטול</button><button type="submit" class="btn primary">שמירה</button></div>
+    </div>
+  </form>
+</div>
+<div class="modal hide" id="conModal">
+  <div class="card pad" id="conBox"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="demo.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+(function(){
+  const CONFIG=window.DASHBOARD_CONFIG;
+  const AGENTS = {
+    ats:{n:1,name:"מערכות גיוס (ATS)"},
+    startups:{n:2,name:"סטארטאפים"},
+    agencies:{n:3,name:"חברות השמה"},
+    telegram:{n:4,name:"טלגרם"},
+    boards:{n:5,name:"לוחות דרושים"},
+    gmail:{n:6,name:"Gmail"},
+    manual:{n:7,name:"ידני"}
+  };
+  const GROUPS={
+    a1:{n:1,name:"מערכות גיוס, FreeHire וסטארטאפים",src:["ats","startups"],run:"ats"},
+    a2:{n:2,name:"לוחות דרושים וחברות השמה",src:["boards","agencies"],run:"boards"},
+    a3:{n:3,name:"התראות, טלגרם וקהילות",src:["gmail","telegram"],run:"gmail"},
+    manual:{n:"✎",name:"ידני",src:["manual"]}
+  };
+  const groupOf=src=>{const s=src||"manual";return Object.keys(GROUPS).find(g=>GROUPS[g].src.includes(s))||"manual";};
+  const SRC_COLORS=["#1e3a8a","#0891b2","#7c3aed","#0ea5e9","#d97706","#dc2626","#64748b"];
+  const STAGES=["חדש","הוגש","משימת בית","ראיון","הצעה","נדחה"];
+  const STAGE_COLORS={"חדש":"#94a3b8","הוגש":"#2563eb","משימת בית":"#d97706","ראיון":"#7c3aed","הצעה":"#16a34a","נדחה":"#dc2626"};
+  const APP_STAGES=["הוגש","ראיון HR","משימת בית","ראיון טכני","ראיון סופי","הצעה"];
+  const BOARD_TO_APP={"משימת בית":"משימת בית","ראיון":"ראיון HR","הצעה":"הצעה"};
+  const appStage=r=>APP_STAGES.includes(r&&r.stage)?r.stage:(r&&r.response==="עברתי"?"ראיון HR":"הוגש");
+  const STAGE_RESP={"משימת בית":"עברתי","ראיון":"עברתי","הצעה":"עברתי","נדחה":"לא עברתי"};
+  const KW=[
+    ["JavaScript",/\bjavascript\b|\bjs\b/i],["TypeScript",/\btypescript\b|\bts\b/i],["React Native",/react[\s-]?native/i],
+    ["React",/\breact(?:\.js|js)?\b(?![\s-]?native)/i],["Node.js",/\bnode(?:\.js|js)?\b/i],["Express",/\bexpress(?:\.js)?\b/i],
+    ["Next.js",/\bnext\.?js\b/i],["Angular",/\bangular\b/i],["Vue",/\bvue(?:\.js)?\b/i],["Redux",/\bredux\b/i],
+    ["HTML",/\bhtml5?\b/i],["CSS",/\bcss3?\b|\bscss\b|\bsass\b/i],
+    ["MongoDB",/\bmongo(?:db)?\b/i],["PostgreSQL",/\bpostgres(?:ql)?\b/i],["MySQL",/\bmysql\b/i],["SQL",/\bsql\b/i],
+    ["Redis",/\bredis\b/i],["Snowflake",/\bsnowflake\b/i],["Firebase",/\bfirebase\b/i],
+    ["Docker",/\bdocker\b/i],["Kubernetes",/\bkubernetes\b|\bk8s\b/i],["GCP",/\bgcp\b|google cloud|cloud run/i],["AWS",/\baws\b/i],["Azure",/\bazure\b/i],
+    ["REST API",/\brest(?:ful)?\b/i],["GraphQL",/\bgraphql\b/i],["Microservices",/micro-?services/i],
+    ["Jest",/\bjest\b/i],["Unit Testing",/unit[\s-]?test/i],["Cypress",/\bcypress\b/i],["Playwright",/\bplaywright\b/i],["Selenium",/\bselenium\b/i],
+    ["Git",/\bgit\b|github|gitlab/i],["CI/CD",/ci\/cd|github actions|jenkins/i],["Linux",/\blinux\b/i],
+    ["OAuth",/\boauth\b/i],["JWT",/\bjwt\b/i],["Swagger",/\bswagger\b|openapi/i],
+    ["Python",/\bpython\b/i],["Java",/\bjava\b(?!script)/i],["C#",/c#|\.net\b/i],["C++",/c\+\+/i],["PHP",/\bphp\b/i],["Rust",/\brust\b/i],["Go",/\bgolang\b/i],
+    ["Airflow",/\bairflow\b/i],["LLM / AI",/\bllm\b|openai|\bgpt\b|\brag\b|\bmcp\b|generative ai/i],["OOP",/\boop\b|object[- ]oriented/i],["Algorithms",/algorithm|data structures/i],
+    ["תמיכה טכנית",/help\s?desk|technical support|תמיכה|תומכ/i],["Networking",/\bnetwork|רשתות|תקשורת/i]
+  ];
+  const DEFAULT_CVS=[{key:"fullstack",name:"Fullstack CV",focus:"Full Stack / Frontend / Node backend"},{key:"swe",name:"Software Engineer CV",focus:"Java / generic backend / Software Engineer"}];
+
+  const $=id=>document.getElementById(id);
+  function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+  const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function toast(m,ms){const t=$("toast");t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,ms||2600);}
+  function todayStr(){return new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Jerusalem"});}
+  function dayOf(iso){try{return new Date(iso).toLocaleDateString("en-CA",{timeZone:"Asia/Jerusalem"});}catch(e){return "";}}
+  function fmt(iso){if(!iso)return "—";try{return new Date(iso).toLocaleString("he-IL",{timeZone:"Asia/Jerusalem",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});}catch(e){return iso;}}
+  function kwOf(t){const s=String(t||"");const o=[];KW.forEach(([k,re])=>{if(re.test(s))o.push(k);});return o;}
+
+  let cvs=DEFAULT_CVS.slice(), CV={};
+  function cvName(k){return CV[k]||k||"";}
+  function cvNames(){return cvs.map(c=>c.name);}
+  let tailored={}, sampleFn=null, cvFacts="";
+  let jobs=[], allDocs=[], runs={}, applied=[], db=null, canWrite=true;
+  let gsDeleteRow=async()=>{};
+  const APPLIED_DAYS=60;
+  let currentCv="", chStatus=null, chSource=null, chFunnel=null, transcript=null;
+  let conns={companies:[]}, conIndex=[];
+  const CO_STOP=/\b(ltd|inc|corp|co|llc|israel|il|group|technologies|technology|tech|solutions|systems|software|networks|labs|global|international|com|io|ai|the)\b|בע"מ|בע״מ|ישראל|מערכות|טכנולוגיות|תוכנה|קבוצת|חברת/g;
+  function coForms(name){
+    const raw=String(name||"");const out=new Set();
+    const parts=raw.split(/\s*\/\s*/);
+    raw.replace(/\(([^)]+)\)/g,(m,a)=>{parts.push(a.replace(/\b(subsidiary|formerly|a|an|of|company)\b|חברת בת של|לשעבר/gi," "));return m;});
+    parts.forEach(p=>{p=p.replace(/\([^)]*\)/g,"").toLowerCase().replace(/[’']/g,"");
+      const full=p.replace(/[^0-9a-z\u0590-\u05ff]+/g," ").trim().replace(/\s+/g," ");
+      const core=p.replace(CO_STOP," ").replace(/[^0-9a-z\u0590-\u05ff]+/g," ").trim().replace(/\s+/g," ");
+      [full,core].forEach(f=>{if(f&&f.replace(/ /g,"").length>=2)out.add(f);});});
+    return [...out];
+  }
+  function buildConIndex(){conIndex=(conns.companies||[]).map(c=>({c,forms:coForms(c.name).concat((c.aliases||[]).flatMap(coForms))}));}
+  const HE_EN={"בזק בינלאומי":"Bezeq International","בזק":"Bezeq","מלם תים":"Malam Team","מלם":"Malam Team","נס":"Ness","פרטנר":"Partner","סלקום":"Cellcom","מטריקס":"Matrix","חילן":"Hilan","צק פוינט":"Check Point","אלעד":"Elad","וויקס":"Wix","טאבולה":"Taboola","אמדוקס":"Amdocs","אינטל":"Intel","מיקרוסופט":"Microsoft","גוגל":"Google"};
+  function connectionsFor(company){
+    const jraw=String(company||"").replace(/\(.*$/,"");
+    const pieces=[jraw].concat(jraw.split(/\s[–—|-]\s|[|]/));
+    pieces.slice().forEach(p=>{const k=p.trim().replace(/[׳'"]/g,"").replace(/\s+/g," ");Object.keys(HE_EN).forEach(h=>{if(k===h||k.startsWith(h+" "))pieces.push(HE_EN[h]);});});
+    const jf=[...new Set(pieces.flatMap(coForms))];if(!jf.length)return null;
+    const tight=x=>x.replace(/ /g,"");
+    let best=null,bl=0;for(const e of conIndex)for(const f of e.forms)for(const g of jf)if((f===g||tight(f)===tight(g))&&f.length>bl){best=e.c;bl=f.length;}
+    if(best)return best;
+    for(const e of conIndex)for(const f of e.forms)for(const g of jf){
+      const sh=f.length<g.length?f:g,lo=f.length<g.length?g:f;
+      if(tight(sh).length>=5&&lo.startsWith(sh+" "))return e.c;
+    }
+    return null;
+  }
+
+
+  /* ---------- matching / derived fields ---------- */
+  function norm(s){return String(s||"").toLowerCase().replace(/ltd|בע"מ|inc\.?|group|technologies/g,"").replace(/[^0-9a-z֐-׿]+/g,"");}
+  function toks(s){return new Set(String(s||"").toLowerCase().replace(/full[\s-]*st[au]ck/g,"fullstack").replace(/front[\s-]*end/g,"frontend").replace(/back[\s-]*end/g,"backend").split(/[^0-9a-z֐-׿]+/).filter(w=>w&&!["junior","jr","the","and","of","ii"].includes(w)));}
+  function titleSim(a,b){const A=toks(a),B=toks(b);if(!A.size||!B.size)return 0;let i=0;A.forEach(w=>{if(B.has(w))i++;});return i/Math.min(A.size,B.size);}
+  function appliedMatch(j){
+    const c=norm(j.company);if(c.length<2)return null;const now=Date.now();
+    for(const a of applied){
+      if(a.jobId&&a.jobId===j.id)continue;
+      const ac=norm(a.company);if(ac.length<2)continue;
+      if(!(ac===c||(ac.length>=4&&c.includes(ac))||(c.length>=4&&ac.includes(c))))continue;
+      const d=Date.parse(a.date);if(isNaN(d)||now-d>APPLIED_DAYS*864e5)continue;
+      if(titleSim(a.title,j.title)>=0.5)return a;
+    }
+    return null;
+  }
+  function recompute(){
+    jobs=allDocs.filter(j=>j.status!=="applied-record").map(j=>{
+      const m=appliedMatch(j);
+      if(m&&!j.stage){const o=Object.assign({},j,{appliedAt:m.date});if(!o.userStatus)o.userStatus="hidden";return o;}
+      return j;
+    });
+  }
+  function stageOf(j){return j.stage&&STAGES.includes(j.stage)?j.stage:(j.userStatus==="applied"?"הוגש":"חדש");}
+  function stackOf(j){return kwOf([j.title,j.reasons,j.jd].join(" \n "));}
+  function areaOf(loc){
+    const s=String(loc||"");
+    if(/תל[\s-]?אביב|ת"א|יפו|tel[\s-]?aviv/i.test(s))return "תל אביב";
+    if(/הרצליה|רעננה|כפר סבא|הוד השרון|נתניה|רמת השרון|herzliya|ra'?anana|kfar saba|netanya/i.test(s))return "שרון";
+    if(/ראשון|רחובות|נס ציונה|יבנה|אשדוד|מודיעין|rishon|rehovot|ness ziona|modiin/i.test(s))return "שפלה";
+    if(/רמת גן|ר"ג|גבעתיים|בני ברק|פתח תקו|פ"ת|חולון|בת ים|ראש העין|אור יהודה|יהוד|לוד|רמלה|שוהם|ramat gan|petah|petach|holon|bnei brak|rosh ha|or yehuda|מרכז|center|central/i.test(s))return "מרכז / גוש דן";
+    if(/ירושלים|jerusalem/i.test(s))return "ירושלים";
+    if(/חיפה|יקנעם|נצרת|כרמיאל|צפון|haifa|yokneam|north/i.test(s))return "צפון";
+    if(/באר שבע|דרום|beer|south/i.test(s))return "דרום";
+    if(/מהבית|remote|מרחוק/i.test(s))return "מהבית";
+    return s?"אחר":"לא צוין";
+  }
+  function matchScore(jobText,cv){
+    const need=kwOf(jobText), have=new Set(kwOf(cv&&cv.text));
+    const matched=need.filter(k=>have.has(k)), missing=need.filter(k=>!have.has(k));
+    return {score:need.length?Math.round(matched.length/need.length*100):null,matched,missing};
+  }
+
+  /* ---------- agents & KPIs ---------- */
+  function renderAgents(){
+    const box=$("agents");box.replaceChildren();
+    Object.entries(GROUPS).forEach(([g,a])=>{
+      if(!a.run)return;
+      const r=runs[a.run]||{};
+      const c=el("span","ag "+(r.status==="error"?"err":r.lastRun?"ok":""));
+      c.appendChild(el("i"));c.appendChild(document.createTextNode(a.n+" · "+a.name+(r.lastRun?(" · "+fmt(r.lastRun)+" · "+(r.newCount||0)+" חדשות"):" · עוד לא רץ")));
+      if(r.note)c.title=r.note;
+      box.appendChild(c);
+    });
+  }
+  function visibleJobs(){return jobs.filter(j=>j.userStatus!=="hidden");}
+  function renderKpis(){
+    const v=visibleJobs(), c=s=>v.filter(j=>stageOf(j)===s).length;
+    $("k-total").textContent=v.length;
+    $("k-new").textContent=v.filter(j=>stageOf(j)==="חדש"&&j.status!=="closed").length;
+    $("k-applied").textContent=c("הוגש");
+    $("k-active").textContent=c("משימת בית")+c("ראיון");
+    $("k-cvs").textContent=cvs.length;
+    const last=Object.values(runs).map(r=>r.lastRun).filter(Boolean).sort().pop();
+    $("updated").textContent=last?("עדכון אחרון מהסוכנים: "+fmt(last)+" · מתעדכן בזמן אמת"):"הסוכנים עוד לא רצו.";
+  }
+  function goTracker(resp,stageVal){
+    $("tq").value="";$("tr").value=resp||"";$("tst").value=stageVal||"";
+    showTab("tracker");renderTracker();
+    setTimeout(()=>{const a=$("apps");if(a)a.scrollIntoView({behavior:"smooth",block:"start"});},50);
+  }
+  function goJobs(srcKey){
+    $("src").value=srcKey;$("fst").value="visible";$("q").value="";$("area").value="";$("trk").value="";$("min").value=0;$("fCon").checked=false;renderJobs();
+    setTimeout(()=>{const a=$("jobsList");if(a)a.scrollIntoView({behavior:"smooth",block:"start"});},50);
+  }
+  const ptr=(e,els)=>{if(e.native&&e.native.target)e.native.target.style.cursor=els.length?"pointer":"default";};
+  function links(box,items){
+    const b=$(box);if(!b)return;b.textContent="";
+    items.forEach(([label,n,color,fn])=>{const x=document.createElement("button");x.type="button";x.className="chlink";
+      if(color){const i=document.createElement("i");i.style.background=color;x.appendChild(i);}
+      x.appendChild(document.createTextNode(label+" "));const bb=document.createElement("b");bb.textContent=n;x.appendChild(bb);x.appendChild(document.createTextNode(" ←"));
+      x.onclick=fn;b.appendChild(x);});
+  }
+  function renderCharts(){
+    if(typeof Chart==="undefined")return;
+    const v=visibleJobs();
+    Chart.defaults.font.family="Heebo";Chart.defaults.color="#64748b";
+    const RL=[["ממתין","לתשובה"],["עברו שבועיים","בלי תשובה"],"עברתי","לא עברתי"],RV=["none",RESP[2],"עברתי","לא עברתי"],RC=["#94a3b8","#d97706","#059669","#dc2626"];
+    const sData=[trows.filter(r=>!r.response).length,trows.filter(r=>r.response===RESP[2]).length,trows.filter(r=>r.response==="עברתי").length,trows.filter(r=>r.response==="לא עברתי").length];
+    const keys=Object.keys(GROUPS), srcLabels=keys.map(k=>(GROUPS[k].run?"סוכן "+GROUPS[k].n+" · ":"")+GROUPS[k].name), srcData=keys.map(k=>v.filter(j=>groupOf(j.source)===k).length);
+    if(!chStatus){
+      chStatus=new Chart($("chStatus"),{type:"bar",data:{labels:RL,datasets:[{data:sData,backgroundColor:RC,borderRadius:6,maxBarThickness:46}]},
+        options:{maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0},grid:{color:"#eef2f7"}},x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:false}}},
+          onHover:ptr,onClick:(e,els)=>{if(els.length)goTracker(RV[els[0].index],"");}}});
+      chSource=new Chart($("chSource"),{type:"doughnut",data:{labels:srcLabels,datasets:[{data:srcData,backgroundColor:SRC_COLORS,borderWidth:2,borderColor:"#fff"}]},
+        options:{maintainAspectRatio:false,cutout:"60%",plugins:{legend:{onClick:(e,item)=>goJobs(keys[item.index]),onHover:(e)=>{if(e.native&&e.native.target)e.native.target.style.cursor="pointer";},position:innerWidth<760?"bottom":"right",rtl:true,labels:{boxWidth:12,padding:innerWidth<760?6:10,font:{size:innerWidth<760?11:12}}}},
+          onHover:ptr,onClick:(e,els)=>{if(els.length)goJobs(keys[els[0].index]);}}});
+      addEventListener("resize",()=>{const m=innerWidth<760,L=chSource.options.plugins.legend;if(L.position!==(m?"bottom":"right")){L.position=m?"bottom":"right";L.labels.padding=m?6:10;L.labels.font={size:m?11:12};chSource.update();}});
+    }else{chStatus.data.datasets[0].data=sData;chStatus.update();chSource.data.datasets[0].data=srcData;chSource.update();}
+    const reach=APP_STAGES.map((st,i)=>trows.filter(r=>APP_STAGES.indexOf(appStage(r))>=i).length);
+    const outHere=APP_STAGES.map(st=>trows.filter(r=>appStage(r)===st&&r.response==="לא עברתי").length);
+    const goneOn=reach.map((n,i)=>n-outHere[i]);
+    if(!chFunnel){
+      chFunnel=new Chart($("chFunnel"),{type:"bar",data:{labels:APP_STAGES,datasets:[
+        {label:"עברתי את השלב / עדיין בתהליך",data:goneOn,backgroundColor:"#2563eb",borderRadius:4,maxBarThickness:28,stack:"s"},
+        {label:"נדחיתי בשלב הזה",data:outHere,backgroundColor:"#f87171",borderRadius:4,maxBarThickness:28,stack:"s"}]},
+        options:{indexAxis:"y",maintainAspectRatio:false,interaction:{mode:"index",axis:"y",intersect:false},onHover:ptr,
+          onClick:(e,els)=>{if(!els.length)return;const D=chFunnel.data.datasets,i0=els[0].index;const hit=els.find(x=>x.element&&x.element.inRange&&x.element.inRange(e.x,e.y));let di=hit?hit.datasetIndex:0;if(!(D[di].data[i0]>0))di=1-di;const st=APP_STAGES[i0];if(di===1&&D[1].data[i0]>0)goTracker("לא עברתי","eq:"+st);else goTracker("","ge:"+st);},
+          plugins:{legend:{position:"bottom",rtl:true,labels:{boxWidth:12}},tooltip:{rtl:true,callbacks:{footer:(items)=>{const i=items[0].dataIndex;const r=chFunnel.$reach||[];return i>0&&r[i-1]?("הגיעו לשלב הזה "+r[i]+" מתוך "+r[i-1]+" ("+Math.round(r[i]/r[i-1]*100)+"%)"):("סה\"כ "+(r[i]||0)+" הגשות");}}}},
+          scales:{x:{stacked:true,beginAtZero:true,ticks:{precision:0},grid:{color:"#eef2f7"}},y:{stacked:true,grid:{display:false}}}}});
+    }else{chFunnel.data.datasets[0].data=goneOn;chFunnel.data.datasets[1].data=outHere;chFunnel.update();}
+    chFunnel.$reach=reach;
+    links("lkStatus",RL.map((l,i)=>[[].concat(l).join(" "),sData[i],RC[i],()=>goTracker(RV[i],"")]));
+    links("lkSource",keys.map((k,i)=>[(GROUPS[k].run?"סוכן "+GROUPS[k].n:"ידני"),srcData[i],SRC_COLORS[i%SRC_COLORS.length],()=>goJobs(k)]));
+    links("lkFunnel",APP_STAGES.map((st,i)=>[i===0?"כל ההגשות":"הגיעו ל"+st,reach[i],"#2563eb",()=>goTracker("","ge:"+st)]).filter((x,i)=>i===0||x[1]>0).concat(APP_STAGES.map((st,i)=>[st,outHere[i],"#f87171",()=>goTracker("לא עברתי","eq:"+st)]).filter(x=>x[1]>0).map(x=>["נדחיתי ב"+x[0],x[1],x[2],x[3]])));
+  }
+
+  /* ---------- stage / hide ---------- */
+  function defaultHow(j){return {ats:"אתר החברה",startups:"אתר החברה",agencies:"אתר דרושים",boards:"אתר דרושים",telegram:"למייל של מפרסמ/ת המשרה/פוסט",gmail:(j.sourceName||"").toLowerCase().includes("linkedin")?"לינקדאין":"אתר דרושים",manual:"אתר החברה"}[j.source]||"אתר החברה";}
+  async function setStage(j,stage){
+    if(!db)return;
+    const appliedNow=stage!=="חדש";
+    const upd={stage,stageAt:new Date().toISOString(),userStatus:appliedNow?"applied":"",userStatusAt:new Date().toISOString()};
+    const doc=allDocs.find(x=>x.id===j.id);if(doc)Object.assign(doc,upd);
+    let rows=trows;const has=rows.find(r=>r.jobId===j.id);
+    if(appliedNow&&!has){
+      const t=tailored[j.id];
+      rows=[...rows,{id:newId(),jobId:j.id,company:j.company||"",title:j.title||"",date:todayStr(),how:defaultHow(j),cvUsed:cvName((t&&t.cvKey)||j.cv),tailored:t?"כן":"",response:"",reminder:"",gotUpdate:"",notes:j.url||"",jd:"",reply:""}];
+    }
+    if(!appliedNow&&has)rows=rows.filter(r=>r.jobId!==j.id);
+    if(appliedNow&&STAGE_RESP[stage])rows=rows.map(r=>r.jobId===j.id?Object.assign({},r,{response:STAGE_RESP[stage]}):r);
+    if(BOARD_TO_APP[stage])rows=rows.map(r=>(r.jobId===j.id&&APP_STAGES.indexOf(BOARD_TO_APP[stage])>APP_STAGES.indexOf(appStage(r)))?Object.assign({},r,{stage:BOARD_TO_APP[stage]}):r);
+    if(rows!==trows)saveRows(rows);else{recompute();renderJobs();}
+    try{await db.doc("jobs/"+j.id).update(upd);toast("הסטטוס עודכן ל\""+stage+"\""+(appliedNow&&!has?" · נוסף למעקב ההגשות":""));}
+    catch(e){toast("השמירה נכשלה – נסה שוב",4000);}
+  }
+  async function toggleHide(j){
+    if(!db)return;const next=j.userStatus==="hidden"?"":"hidden";
+    const doc=allDocs.find(x=>x.id===j.id);if(doc)doc.userStatus=next;recompute();renderJobs();
+    try{await db.doc("jobs/"+j.id).update({userStatus:next,userStatusAt:new Date().toISOString()});toast(next?"המשרה הוסרה מהרשימה":"המשרה הוחזרה");}catch(e){toast("השמירה נכשלה",4000);}
+  }
+
+    const HOW=["מכר מהחברה","אתר דרושים","לינקדאין","אתר החברה","למייל של מפרסמ/ת המשרה/פוסט"];
+  const RESP=["עברתי","לא עברתי","עברו שבועיים וטרם קיבלתי תשובה"];
+  const YN3=["כן","לא","לא רלוונטי"];
+  /* ---------- success-rate metrics ---------- */
+  const LEN_OPTS=["קצר (עד 350 מילים)","בינוני (350–450 מילים)","ארוך (450+ מילים)"];
+  const STYLE_OPTS=["הישגים ומספרים מודגשים","תיאורי (בלי מספרים)"];
+  const SKILL_TERMS=["react","angular","vue","next.js","node.js","node","express","nestjs","typescript","javascript","python","java","c#",".net","c++","go","golang","php","ruby","kotlin","swift","sql","postgresql","postgres","mysql","mongodb","redis","elasticsearch","dynamodb","firebase","graphql","rest","rest api","microservices","docker","kubernetes","k8s","aws","gcp","azure","terraform","ci/cd","jenkins","github actions","git","linux","jest","cypress","playwright","selenium","unit test","html","css","tailwind","sass","webpack","vite","openai","llm","rag","langchain","ai agents","mcp","claude code","cursor","copilot","kafka","rabbitmq","spring","django","flask","fastapi","oop","data structures","algorithms","design patterns","websocket","oauth","jwt","swagger","figma","qa","automation"];
+  const STOP=new Set("the and for with you your our are will this that from have has can who who's not but all any etc its it's into over more must nice plus also well able work working team teams years year experience knowledge understanding strong good excellent skills skill ability including such using use new join role job position company we're we an a of to in on at as or be is by".split(" "));
+  const escRe=x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  const hasTerm=(t,txt)=>new RegExp("(^|[^a-z0-9])"+escRe(t)+"([^a-z0-9]|$)").test(txt);
+  function cvTextFor(r){
+    const t=r.jobId&&tailored[r.jobId];
+    if(t&&t.text)return String(t.text).split(/\n-{3,}\n/)[0];
+    const c=cvs.find(c=>c.name===r.cvUsed)||null;return c?c.text||"":"";
+  }
+  function jdFor(r){
+    const t=r.jobId&&tailored[r.jobId];const j=r.jobId&&jobs.find(x=>x.id===r.jobId);
+    return String((t&&t.jd)||(j&&j.jd)||r.jd||"");
+  }
+  function autoMetrics(r){
+    const cv=cvTextFor(r), jd=jdFor(r), out={};
+    if(cv){const words=cv.split(/\s+/).filter(Boolean).length;out.m_len=words<=350?LEN_OPTS[0]:words<=450?LEN_OPTS[1]:LEN_OPTS[2];
+      out.m_style=(/\*\*|\d+\s*%|\d+\+|~\d|\d+ms/i.test(cv))?STYLE_OPTS[0]:STYLE_OPTS[1];}
+    if(cv&&jd.length>80){
+      const jl=jd.toLowerCase(), cl=cv.toLowerCase();
+      const sk=SKILL_TERMS.filter(t=>hasTerm(t,jl));
+      if(sk.length>=2)out.m_skills=Math.round(100*sk.filter(t=>hasTerm(t,cl)).length/sk.length);
+      const toks=[...new Set((jl.match(/[a-z][a-z0-9+#.\/-]{2,}/g)||[]).map(w=>w.replace(/[.\/-]+$/,"")).filter(w=>w.length>=3&&!STOP.has(w)))];
+      if(toks.length>=6)out.m_kw=Math.round(100*toks.filter(w=>cl.includes(w)).length/toks.length);
+    }
+    return out;
+  }
+  function isSuccess(r){return r.response==="עברתי"||APP_STAGES.indexOf(appStage(r))>=1;}
+  function isDecided(r){if(isSuccess(r))return true;if(r.response)return true;const d=daysSince(r.date);return d!==""&&d>=14;}
+  let metricsBackfilled=false, tailoredLoaded=false, cvsLoaded=false;
+  function backfillMetrics(){
+    if(metricsBackfilled||!canWrite||!trows.length||!cvs.length)return;
+    if(!tailoredLoaded||!cvsLoaded||!jobs.length)return;
+    if(!trows.some(r=>!r.m_auto))return;
+    metricsBackfilled=true;setTimeout(()=>{metricsBackfilled=false;},4000);
+    saveRows(trows.map(r=>r.m_auto?r:Object.assign({},r,autoMetrics(r),{m_auto:"1"})));
+  }
+  setInterval(()=>{try{backfillMetrics();}catch(e){}},5000);
+  function bucketPct(v){if(v===undefined||v===null||v==="")return "לא ידוע";v=+v;return v<40?"פחות מ־40%":v<60?"40%–59%":v<80?"60%–79%":"80% ומעלה";}
+  function renderSuccess(){
+    const box=$("succGroups");if(!box)return;
+    const dec=trows.filter(isDecided), ok=dec.filter(isSuccess).length;
+    $("succTot").textContent=dec.length?("סה\"כ "+ok+" מתוך "+dec.length+" ("+Math.round(100*ok/dec.length)+"%)"):"";
+    const groups=[
+      ["דרך הגשה",r=>r.how||"לא צוין"],
+      ["התאמתי קו\"ח?",r=>r.tailored||"לא צוין"],
+      ["גרסת קו\"ח",r=>r.cvUsed||"לא צוין"],
+      ["התאמת מילות מפתח",r=>bucketPct(r.m_kw)],
+      ["התאמת סקילים",r=>bucketPct(r.m_skills)],
+      ["אורך קו\"ח",r=>r.m_len||"לא ידוע"],
+      ["סגנון קו\"ח",r=>r.m_style||"לא ידוע"]];
+    box.replaceChildren();
+    groups.forEach(([title,fn])=>{
+      const m=new Map();dec.forEach(r=>{const k=fn(r);const o=m.get(k)||{n:0,s:0};o.n++;if(isSuccess(r))o.s++;m.set(k,o);});
+      const g=el("div","grp");g.appendChild(el("h5",null,title));
+      [...m.entries()].sort((a,b)=>(b[1].s/b[1].n)-(a[1].s/a[1].n)||b[1].n-a[1].n).forEach(([k,o])=>{
+        const pct=Math.round(100*o.s/o.n);const row=el("div","srow"+(o.n<5?" low":""));
+        const lb=el("div","lb",k);lb.title=k;row.appendChild(lb);
+        const tr=el("div","track");const f=el("div","fill");f.style.width=pct+"%";tr.appendChild(f);row.appendChild(tr);
+        const nm=el("div","num");const b=document.createElement("b");b.textContent=pct+"%";nm.appendChild(b);nm.appendChild(document.createTextNode(" · "+o.s+"/"+o.n));row.appendChild(nm);
+        g.appendChild(row);});
+      box.appendChild(g);
+    });
+  }
+  let trows=[], tother=null, saving=Promise.resolve();
+  function opts(sel,list,val,blank){sel.replaceChildren();if(blank){sel.appendChild(new Option("",""));}list.forEach(v=>sel.appendChild(new Option(v,v)));sel.value=val||"";}
+  function saveRows(rows){
+    trows=rows; renderTracker(); recompute(); renderJobs();
+    saving=saving.then(()=>db.doc("tracker/applications").update({rows,updatedAt:new Date().toISOString()})).catch(()=>{$("t-msg").textContent="השמירה נכשלה – נסה שוב";});
+    return saving;
+  }
+  function newId(){return "a"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+  function daysSince(d){const t=Date.parse(d);return isNaN(t)?"":Math.floor((Date.now()-t)/864e5);}
+
+  function showApplyForm(j,acts){
+    if(acts.querySelector(".inline"))return;
+    const box=el("div","inline");
+    const l1=el("label",null,"איך הגשתי");const s1=document.createElement("select");opts(s1,HOW,defaultHow(j));l1.appendChild(s1);
+    const l3=el("label",null,"גרסת קו\"ח");const s3=document.createElement("select");opts(s3,cvNames(),cvName((tailored[j.id]&&tailored[j.id].cvKey)||j.cv),true);l3.appendChild(s3);
+    const l2=el("label",null,"התאמתי קו\"ח?");const s2=document.createElement("select");opts(s2,["כן","לא"],tailored[j.id]?"כן":"",true);l2.appendChild(s2);
+    const ok=el("button","btn primary","שמירה למעקב");const no=el("button","btn","ביטול");
+    ok.onclick=async()=>{
+      ok.disabled=true;
+      const row={id:newId(),jobId:j.id,company:j.company||"",title:j.title||"",date:todayStr(),how:s1.value,cvUsed:s3.value,tailored:s2.value,response:"",reminder:"",gotUpdate:"",notes:(j.url||""),jd:"",reply:""};
+      await saveRows([...trows,row]);
+      try{await db.doc("jobs/"+j.id).update({userStatus:"applied",userStatusAt:new Date().toISOString()});}catch(e){}
+    };
+    no.onclick=()=>box.remove();
+    box.append(l1,l3,l2,ok,no);acts.appendChild(box);
+  }
+
+  function renderTracker(){
+    const q=$("tq").value.trim().toLowerCase(), rf=$("tr").value, tsv=$("tst").value;
+    $("tclear").classList.toggle("hide",!(q||rf||tsv));
+    const wk=Date.now()-7*864e5;
+    $("t-total").textContent=trows.length;
+    $("t-week").textContent=trows.filter(r=>Date.parse(r.date)>=wk).length;
+    $("t-wait").textContent=trows.filter(r=>(!r.response||r.response===RESP[2])&&daysSince(r.date)>=14).length;
+    $("t-pass").textContent=trows.filter(isSuccess).length;
+    renderSuccess();setTimeout(backfillMetrics,0);
+    let list=trows.filter(r=>{
+      if(rf==="none"&&r.response)return false;
+      if(rf&&rf!=="none"&&r.response!==rf)return false;
+      if(tsv){const [m,stg]=tsv.split(":"),a=APP_STAGES.indexOf(appStage(r)),b=APP_STAGES.indexOf(stg);if(m==="ge"&&a<b)return false;if(m==="eq"&&a!==b)return false;}
+      if(q&&!((r.company||"")+" "+(r.title||"")).toLowerCase().includes(q))return false;
+      return true;
+    }).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+    $("tcount").textContent=list.length+" הגשות";
+    const box=$("apps");box.replaceChildren();
+    if(!list.length){box.appendChild(el("div","empty","אין הגשות להצגה."));return;}
+    list.forEach(r=>{
+      const c=el("article","app");
+      const top=el("div","top");
+      const h=el("div");h.appendChild(el("h4",null,(r.company||"—")+" · "+(r.title||"")));
+      const ds=daysSince(r.date);
+      h.appendChild(el("div","meta",[r.date?r.date.split("-").reverse().join("/"):"ללא תאריך",ds!==""?("לפני "+ds+" ימים"):"",r.how,r.tailored?("התאמתי קו\"ח: "+r.tailored):""].filter(Boolean).join(" · ")));
+      top.appendChild(h);
+      const st=r.response==="עברתי"?["ok","עברתי"]:r.response==="לא עברתי"?["bad","לא עברתי"]:(ds!==""&&ds>=14)?["wait","ממתין 14+ ימים"]:["","ממתין"];
+      if(appStage(r)!=="הוגש")top.appendChild(el("span","badge",appStage(r)));top.appendChild(el("span","badge "+st[0],st[1]));
+      c.appendChild(top);
+      const g=el("div","grid");
+      const mk=(label,key,list)=>{const L=el("label",null,label);const s=document.createElement("select");opts(s,list,r[key],true);s.onchange=()=>{saveRows(trows.map(x=>x.id===r.id?Object.assign({},x,{[key]:s.value}):x));};L.appendChild(s);g.appendChild(L);};
+      {const L=el("label",null,"באיזה שלב אני");const s=document.createElement("select");opts(s,APP_STAGES,appStage(r),false);s.onchange=()=>{saveRows(trows.map(x=>x.id===r.id?Object.assign({},x,{stage:s.value}):x));};L.appendChild(s);g.appendChild(L);}
+      mk("גרסת קו\"ח","cvUsed",cvNames().concat(r.cvUsed&&!cvNames().includes(r.cvUsed)?[r.cvUsed]:[]));
+      mk("מה הייתה התשובה","response",RESP);mk("שלחתי תזכורת","reminder",YN3);mk("קיבלתי עדכון","gotUpdate",YN3);
+      c.appendChild(g);
+      {const mg=el("div","metrics");
+        const upd=(o)=>saveRows(trows.map(x=>x.id===r.id?Object.assign({},x,o,{m_auto:x.m_auto||"1"}):x));
+        const num=(label,key)=>{const L=el("label",null,label);const i=document.createElement("input");i.type="number";i.min=0;i.max=100;i.className="inp";i.placeholder="—";i.value=(r[key]===undefined||r[key]===null)?"":r[key];
+          i.onchange=()=>{const v=i.value===""?null:Math.max(0,Math.min(100,Math.round(+i.value)));upd({[key]:v});};L.appendChild(i);mg.appendChild(L);};
+        const sel=(label,key,list)=>{const L=el("label",null,label);const s=document.createElement("select");opts(s,list,r[key]||"",true);s.onchange=()=>upd({[key]:s.value});L.appendChild(s);mg.appendChild(L);};
+        num("התאמת מילות מפתח %","m_kw");num("התאמת סקילים %","m_skills");sel("אורך קו\"ח","m_len",LEN_OPTS);sel("סגנון קו\"ח","m_style",STYLE_OPTS);
+        c.appendChild(mg);
+        const mn=el("div","mnote");const hasData=!!(cvTextFor(r)&&jdFor(r).length>80);
+        mn.appendChild(document.createTextNode(hasData?"חושב אוטומטית מתיאור המשרה וקורות החיים. אפשר לשנות ידנית. ":"אין כאן תיאור משרה וקו\"ח לחישוב אוטומטי, אפשר למלא ידנית. "));
+        const rc=document.createElement("a");rc.href="#";rc.textContent="⟳ לחשב מחדש";rc.onclick=(e)=>{e.preventDefault();const m=autoMetrics(r);upd(Object.assign({m_kw:null,m_skills:null,m_len:"",m_style:""},m));};
+        mn.appendChild(rc);c.appendChild(mn);}
+      const ta=document.createElement("textarea");ta.placeholder="הערות / קישור";ta.value=r.notes||"";
+      ta.onchange=()=>{saveRows(trows.map(x=>x.id===r.id?Object.assign({},x,{notes:ta.value}):x));};
+      c.appendChild(ta);
+      const acts=el("div","actions");
+      const del=el("button","btn","מחיקה");
+      del.onclick=()=>{if(del.dataset.c){saveRows(trows.filter(x=>x.id!==r.id));gsDeleteRow(r);}else{del.dataset.c="1";del.textContent="ללחוץ שוב למחיקה";setTimeout(()=>{del.dataset.c="";del.textContent="מחיקה";},4000);}};
+      acts.appendChild(del);c.appendChild(acts);
+      box.appendChild(c);
+    });
+  }
+
+
+
+  /* ---------- jobs table ---------- */
+  function fillFilters(){
+    const fst=$("fst");if(!fst.options.length){[["","משרות שעוד לא הגשתי"]].concat(STAGES.map(s=>[s,s])).concat([["visible","כל המשרות בלוח"],["closed","נסגרו"],["hidden","הוסרו / לא רלוונטיות"],["all","הכול"]]).forEach(([v,t])=>fst.appendChild(new Option(t,v)));}
+    const src=$("src");if(src.options.length<2)Object.entries(GROUPS).forEach(([k,a])=>src.appendChild(new Option((a.run?"סוכן "+a.n+" · ":"")+a.name,k)));
+    const ar=$("area"),av=ar.value;ar.length=1;[...new Set(jobs.map(j=>areaOf(j.location)))].sort().forEach(a=>ar.appendChild(new Option(a,a)));ar.value=av;
+    const ms=$("mStage");if(!ms.options.length)STAGES.forEach(s=>ms.appendChild(new Option(s,s)));
+  }
+  function filtered(){
+    const q=$("q").value.trim().toLowerCase(),st=$("fst").value,src=$("src").value,ar=$("area").value,tk=$("trk").value,min=+$("min").value;
+    $("minv").textContent=min;
+    return jobs.filter(j=>{
+      const hidden=j.userStatus==="hidden";
+      if(st==="hidden"){if(!hidden)return false;}
+      else if(st==="closed"){if(j.status!=="closed"||hidden)return false;}
+      else if(st==="all"){}
+      else if(st==="visible"){if(hidden)return false;}
+      else{if(hidden)return false;if(st){if(stageOf(j)!==st)return false;}else{if(stageOf(j)!=="חדש")return false;if(j.status==="closed")return false;}}
+      if(src&&groupOf(j.source)!==src)return false;
+      if(ar&&areaOf(j.location)!==ar)return false;
+      if(tk&&(j.track||"dev")!==tk)return false;
+      if(min&&(j.score||0)<min)return false;
+      if($("fCon").checked&&!connectionsFor(j.company))return false;
+      if(q&&![j.company,j.title,j.location,j.reasons,j.jd,j.sourceName,stackOf(j).join(" ")].join(" ").toLowerCase().includes(q))return false;
+      return true;
+    }).sort((a,b)=>{
+      const ap=stageOf(a)==="חדש"?0:1,bp=stageOf(b)==="חדש"?0:1;if(ap!==bp)return ap-bp;
+      if($("srt").value==="score")return (b.score||0)-(a.score||0)||String(b.firstSeen||"").localeCompare(String(a.firstSeen||""));
+      return String(b.firstSeen||"").localeCompare(String(a.firstSeen||""))||(b.score||0)-(a.score||0);
+    });
+  }
+  function renderJobs(){
+    renderKpis();renderCharts();fillFilters();
+    const list=filtered();$("count").textContent=list.length+" משרות";
+    const body=$("jobRows");body.replaceChildren();
+    if(!list.length){const tr=el("tr"),td=el("td","empty",jobs.length?"אין משרות שמתאימות לסינון.":"עוד אין משרות – הסוכנים ימלאו את הרשימה בהרצה הבאה.");td.colSpan=7;tr.appendChild(td);body.appendChild(tr);return;}
+    const t=todayStr();
+    list.forEach(j=>{
+      const st=stageOf(j);
+      const tr=el("tr",(j.status==="closed"||j.userStatus==="hidden")?"dim":"");
+      // company + title
+      const c1=el("td");c1.style.minWidth="230px";
+      c1.appendChild(el("div","co",j.company||"—"));c1.appendChild(el("div","ti",j.title||""));
+      const tg=el("div");
+      if(dayOf(j.firstSeen)===t)tg.appendChild(el("span","chip c-new","חדש היום"));
+      if(j.track==="support")tg.appendChild(el("span","chip c-ind","תמיכה / Helpdesk"));
+      if(j.status==="unverified")tg.appendChild(el("span","chip c-s","לא אומתה"));
+      if(j.status==="closed")tg.appendChild(el("span","chip c-r","נסגרה"));
+      if(j.appliedAt)tg.appendChild(el("span","chip c-a","כבר הגשת ב־"+j.appliedAt.split("-").reverse().join("/")));
+      const cn=connectionsFor(j.company);
+      if(cn){const pp=cn.people||[],cc=pp.filter(p=>p.current!==false).length;const ch=el("span","chip c-con","🤝 "+(pp.length?(cc?cc+" עובדים שם":pp.length+" עבדו שם בעבר"):"יש לך קשר בחברה"));ch.title="לחץ כדי לראות את החיבורים שלך ב־"+cn.name;ch.onclick=()=>showConnections(cn,j);tg.appendChild(ch);}
+      if(tg.childNodes.length)c1.appendChild(tg);
+      if(j.reasons){const n=el("div","nt",j.reasons);n.title=j.reasons+(j.gaps?("\nפערים: "+j.gaps):"");c1.appendChild(n);}
+      tr.appendChild(c1);
+      // location + experience
+      const c2=el("td");c2.style.whiteSpace="nowrap";c2.appendChild(el("div",null,j.location||"—"));
+      c2.appendChild(el("div","sub",[j.seniority,j.workMode].filter(Boolean).join(" · ")));tr.appendChild(c2);
+      // stack
+      const c3=el("td");c3.style.minWidth="150px";const sk=stackOf(j);
+      if(sk.length)sk.slice(0,7).forEach(k=>c3.appendChild(el("span","chip c-ind",k)));else c3.appendChild(el("span","sub","—"));tr.appendChild(c3);
+      // recommended CV + score
+      const c4=el("td");c4.style.minWidth="150px";const s=j.score;
+      c4.appendChild(el("div",null,j.cv?cvName(j.cv):"—"));
+      c4.appendChild(el("span","chip "+(s==null?"c-s":s>=75?"c-g":s>=60?"c-a":"c-r"),s==null?"ללא ציון":"התאמה "+s+"%"));
+      if(tailored[j.id])c4.appendChild(el("span","chip c-g","✓ מותאם"));
+      tr.appendChild(c4);
+      // source
+      const gk=groupOf(j.source),a=GROUPS[gk],sa=AGENTS[j.source||"manual"];const c5=el("td");c5.style.whiteSpace="nowrap";
+      c5.appendChild(el("div",null,(a.run?"סוכן "+a.n:"ידני")+(sa&&a.run?" · "+sa.name:"")));if(j.sourceName&&j.sourceName!=="ידני")c5.appendChild(el("div","sub",j.sourceName));tr.appendChild(c5);
+      // status
+      const c6=el("td");const sel=el("select","stsel st-"+st.split(" ")[0]);STAGES.forEach(x=>sel.appendChild(new Option(x,x)));sel.value=st;
+      sel.disabled=!(canWrite&&db);sel.onchange=()=>setStage(j,sel.value);c6.appendChild(sel);tr.appendChild(c6);
+      // actions
+      const c7=el("td");const ac=el("div","acts");
+      const bt=el("button","btn sm",tailored[j.id]?"✨ קו\"ח ✓":"✨ התאם קו\"ח");bt.onclick=()=>openStudio(j.id);ac.appendChild(bt);
+      if(j.url&&/^https?:\/\//.test(j.url)){const l=el("a","btn sm","למשרה ↗");l.href=j.url;l.target="_blank";l.rel="noopener noreferrer";l.referrerPolicy="no-referrer";ac.appendChild(l);const cp=el("button","btn sm","📋");cp.title="העתקת הקישור – להדבקה בלשונית חדשה";cp.onclick=()=>{const done=()=>toast("הקישור הועתק – הדבק בלשונית חדשה");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(j.url).then(done,()=>prompt("העתק את הקישור:",j.url));else prompt("העתק את הקישור:",j.url);};ac.appendChild(cp);}else{const l=el("a","btn sm","🔎 חפש משרה");l.title="אין קישור שמור – חיפוש בגוגל";l.href="https://www.google.com/search?q="+encodeURIComponent((j.title||"")+" "+(j.company||"")+" job");l.target="_blank";l.rel="noopener";ac.appendChild(l);}
+      if(canWrite&&db){const d=el("button","btn sm danger",j.userStatus==="hidden"?"החזר":"הסר");d.title="מסיר מהרשימה (הסוכנים לא יחזירו אותה)";
+        d.onclick=()=>{if(j.userStatus==="hidden"||d.dataset.c){toggleHide(j);}else{d.dataset.c=1;d.textContent="ללחוץ שוב";setTimeout(()=>{d.dataset.c="";d.textContent="הסר";},3500);}};ac.appendChild(d);}
+      c7.appendChild(ac);tr.appendChild(c7);
+      body.appendChild(tr);
+    });
+  }
+  ["q","fst","src","area","trk","srt","min","fCon"].forEach(id=>$(id).addEventListener("input",renderJobs));
+
+  /* ---------- add job / CSV ---------- */
+  async function jobId(company,title){
+    const n=s=>String(s||"").toLowerCase().replace(/ltd/g,"").replace(/בע"מ/g,"").replace(/[^0-9a-z֐-׿]+/g,"");
+    try{const b=await crypto.subtle.digest("SHA-1",new TextEncoder().encode(n(company)+"|"+n(title)));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,16);}
+    catch(e){return "m"+Date.now().toString(36);}
+  }
+  $("btnAdd").onclick=()=>{$("addForm").reset();$("mStage").value="חדש";$("modal").classList.remove("hide");};
+  $("mCancel").onclick=()=>$("modal").classList.add("hide");
+  $("modal").onclick=e=>{if(e.target.id==="modal")$("modal").classList.add("hide");};
+  $("addForm").onsubmit=async e=>{
+    e.preventDefault();if(!db)return;
+    const f=Object.fromEntries(new FormData(e.target).entries());
+    const btn=e.target.querySelector("[type=submit]");btn.disabled=true;
+    const id=await jobId(f.company,f.title);
+    const jt=[f.title,f.notes,f.jd].join(" ");
+    let best=null;cvs.forEach(c=>{const m=matchScore(jt,c);if(m.score!=null&&(!best||m.score>best.s))best={k:c.key,s:m.score};});
+    const now=new Date().toISOString();
+    const doc={title:f.title.trim(),company:f.company.trim(),track:f.track||"dev",location:f.location||"",workMode:f.workMode||"",seniority:f.seniority||"",
+      source:"manual",sourceName:"ידני",url:f.url||"",score:best?best.s:null,cv:best?best.k:(cvs[0]&&cvs[0].key)||"",reasons:f.notes||"",gaps:"",jd:f.jd||"",
+      status:"open",verifiedHow:"נוסף ידנית",firstSeen:now,lastSeen:now,emailed:false,stage:"חדש"};
+    try{
+      await db.doc("jobs/"+id).set(doc);
+      $("modal").classList.add("hide");toast("המשרה נוספה ✓");
+      if(f.stage&&f.stage!=="חדש")setTimeout(()=>{const j=jobs.find(x=>x.id===id);if(j)setStage(j,f.stage);},600);
+    }catch(err){toast("השמירה נכשלה – נסה שוב",4000);}
+    btn.disabled=false;
+  };
+  $("btnCsv").onclick=async()=>{
+    const head=["חברה","תפקיד","מיקום","ניסיון","אופן עבודה","סטאק","קו\"ח מומלץ","התאמה %","מקור","סטטוס","הערות","קישור","נמצא"];
+    const rows=filtered().map(j=>[j.company,j.title,j.location,j.seniority,j.workMode,stackOf(j).join(", "),cvName(j.cv),j.score==null?"":j.score,GROUPS[groupOf(j.source)].name,stageOf(j),j.reasons,j.url,dayOf(j.firstSeen)]);
+    const csv="﻿"+[head].concat(rows).map(r=>r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+    const dl=await claude.use("downloads");if(!dl){toast("הורדה לא זמינה בתצוגה הזו");return;}
+    try{await dl.save({filename:"jobs_"+todayStr()+".csv",data:new TextEncoder().encode(csv)});toast("הקובץ ירד ✓");}catch(e){if(!(e&&e.code==="declined"))toast("ההורדה נכשלה");}
+  };
+
+  /* ---------- connections ---------- */
+  function openCon(){$("conModal").classList.remove("hide");}
+  $("conModal").onclick=e=>{if(e.target.id==="conModal")$("conModal").classList.add("hide");};
+  function showConnections(c,j){
+    const b=$("conBox");b.replaceChildren();
+    b.appendChild(el("h2",null,"🤝 החיבורים שלך ב־"+c.name));
+    if(j)b.appendChild(el("p","note","למשרה: "+(j.title||"")+" · "+(j.company||"")));
+    const ppl=c.people||[];
+    if(ppl.length){
+      const curN=ppl.filter(p=>p.current!==false).length;
+      b.appendChild(el("p","note",curN+" עובדים בחברה היום"+(ppl.length-curN?" · "+(ppl.length-curN)+" עבדו בה בעבר":"")));
+            const ul=el("ul","plist");ppl.forEach(p=>{const li=el("li");const n=el("div","pn");
+        const prof=p.url||"";
+        if(prof){const a=el("a",null,p.name||"—");a.href=prof;a.target="_blank";a.rel="noopener";n.appendChild(a);}else n.textContent=p.name||"—";
+        n.appendChild(el("span","chip "+(p.current===false?"c-s":"c-g"),p.current===false?"עבד/ה שם בעבר":"עובד/ת שם היום"));
+        if(p.source)n.appendChild(el("span","chip c-ind",p.source));
+        li.appendChild(n);if(p.position)li.appendChild(el("div","note",p.position));if(p.connectedOn)li.appendChild(el("div","note","חיבור מ־"+p.connectedOn));
+        
+        ul.appendChild(li);});b.appendChild(ul);}
+    else b.appendChild(el("p",null,"החברה מופיעה ברשימת החיבורים שלך, אבל אין עדיין שמות של אנשים. כדי לראות מי בדיוק עובד שם, העלה את קובץ Connections.csv מלינקדאין ב\"🤝 החיבורים שלי\"."));
+    b.appendChild(el("p","note","טיפ: הפניה מעובד בחברה מעלה מאוד את הסיכוי לראיון. אם הגשת דרכו, בחר במעקב \"איך הגשתי: מכר מהחברה\"."));
+    const ac=el("div","actions");const cl=el("button","btn","סגירה");cl.onclick=()=>$("conModal").classList.add("hide");ac.appendChild(cl);b.appendChild(ac);
+    openCon();
+  }
+  function parseCsv(text){
+    const rows=[];let row=[],f="",q=false;
+    for(let i=0;i<text.length;i++){const ch=text[i];
+      if(q){if(ch==='"'){if(text[i+1]==='"'){f+='"';i++;}else q=false;}else f+=ch;}
+      else if(ch==='"')q=true;else if(ch===","){row.push(f);f="";}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(f);rows.push(row);row=[];f="";}else f+=ch;}
+    if(f||row.length){row.push(f);rows.push(row);}return rows;
+  }
+  function parseConnections(text,fileName){
+    text=String(text).replace(/^\ufeff/,"");
+    if(/first name/i.test(text)&&/company/i.test(text)){
+      const rows=parseCsv(text);const hi=rows.findIndex(r=>r.some(c=>/^first name$/i.test(c.trim())));
+      if(hi>=0){const H=rows[hi].map(h=>h.trim().toLowerCase());const ix=k=>H.indexOf(k);
+        const by={};const GEN=/^(freelanc|self[- ]?employ|personal project|stealth|unemployed|looking for|open to work|student$|none$|-$|n\/a|independent|confidential|startup$|https?:)/i;rows.slice(hi+1).forEach(r=>{const co=(r[ix("company")]||"").trim();if(!co||GEN.test(co))return;
+          const p={name:[(r[ix("first name")]||"").trim(),(r[ix("last name")]||"").trim()].filter(Boolean).join(" "),position:(r[ix("position")]||"").trim(),url:(r[ix("url")]||"").trim(),connectedOn:(r[ix("connected on")]||"").trim(),current:true,li:true};
+          (by[co]=by[co]||{name:co,people:[]}).people.push(p);});
+        return {companies:Object.values(by).sort((a,b)=>a.name.localeCompare(b.name)),source:fileName||"LinkedIn Connections.csv"};}
+    }
+    const names=[...new Set(text.split(/\r?\n/).map(l=>l.replace(/^\s*(\d+[.)]|[-•*])\s*/,"").trim()).filter(l=>l&&l.length<=80&&!/[:：]$/.test(l)))];
+    return {companies:names.map(n=>({name:n,people:[]})),source:fileName||"רשימה"};
+  }
+  function renderConManager(){
+    const b=$("conBox");b.replaceChildren();
+    const cos=conns.companies||[],ppl=cos.reduce((a,c)=>a+(c.people||[]).length,0);
+    b.appendChild(el("h2",null,"🤝 החיבורים שלי"));
+    b.appendChild(el("p",null,cos.length+" חברות"+(ppl?" · "+ppl+" אנשים":"")+(conns.source?" · מקור: "+conns.source:"")));
+    const hits=visibleJobs().filter(j=>connectionsFor(j.company));
+    b.appendChild(el("p","note",hits.length+" משרות בדשבורד בחברות שיש לך בהן קשרים."));
+    const how=el("div","note");how.innerHTML="<b>איך להוסיף שמות של אנשים:</b> בלינקדאין → Settings → Data privacy → Get a copy of your data → <b>Connections</b>. מקבלים במייל קובץ <b>Connections.csv</b> – מעלים אותו כאן. אפשר גם להעלות קובץ טקסט עם שם חברה בכל שורה.";b.appendChild(how);
+    const ac=el("div","actions");
+    const up=el("label","btn primary","⬆ העלאת קובץ (CSV / TXT)");up.style.cursor="pointer";const inp=el("input");inp.type="file";inp.accept=".csv,.txt,text/csv,text/plain";inp.className="hide";up.appendChild(inp);
+    const mode=el("select","sel");[["merge","להוסיף לרשימה הקיימת"],["replace","להחליף את הרשימה"]].forEach(([v,t])=>mode.appendChild(new Option(t,v)));
+    inp.onchange=async()=>{const f=inp.files[0];if(!f||!db)return;
+      try{const parsed=parseConnections(await f.text(),f.name);if(!parsed.companies.length){toast("לא נמצאו חברות בקובץ",4000);return;}
+        let list=parsed.companies;
+        if(mode.value==="merge"){list=(conns.companies||[]).map(c=>Object.assign({},c,{people:(c.people||[]).slice()}));
+          const t=x=>x.replace(/ /g,"");const BAD=["one","next","first","bank","group"];
+          let idx=list.map(c=>({c,forms:coForms(c.name).concat((c.aliases||[]).flatMap(coForms))}));
+          const find=name=>{let best=null,bl=0;const jf=coForms(name);for(const e of idx)for(const f of e.forms)for(const g of jf)if((f===g||t(f)===t(g))&&f.length>bl&&t(f).length>=3&&!BAD.includes(f)){best=e.c;bl=f.length;}return best;};
+          parsed.companies.forEach(c=>{const parts=c.name.split(/\s*\|\s*/);let tgt=null;for(const x of parts){tgt=find(x);if(tgt)break;}
+            if(!tgt){tgt={name:parts[0],people:[]};if(parts.length>1)tgt.aliases=parts.slice(1);list.push(tgt);idx.push({c:tgt,forms:parts.flatMap(coForms)});}
+            else if(parts.length>1)tgt.aliases=[...new Set([...(tgt.aliases||[]),...parts.filter(x=>x!==tgt.name)])];
+            c.people.forEach(p=>{const ex=tgt.people.find(q=>(q.name||"").toLowerCase()===(p.name||"").toLowerCase());if(ex){ex.url=ex.url||p.url;ex.position=ex.position||p.position;}else tgt.people.push(p);});});
+          list.sort((a,b)=>a.name.localeCompare(b.name));parsed.source=parsed.source+" + "+(conns.source||"");}
+        conns={companies:list,source:parsed.source,updatedAt:new Date().toISOString()};buildConIndex();
+        await db.doc("config/connections").set(conns);toast("נשמרו "+list.length+" חברות ✓");renderConManager();renderJobs();renderAnalysis();
+      }catch(e){toast("קריאת הקובץ נכשלה",4000);}};
+    const cl=el("button","btn","סגירה");cl.onclick=()=>$("conModal").classList.add("hide");
+    ac.append(up,mode,cl);b.appendChild(ac);
+    const q=el("input","inp");q.type="search";q.placeholder="חיפוש חברה…";q.style.width="100%";q.style.marginTop="10px";b.appendChild(q);
+    const ul=el("ul","plist");ul.style.maxHeight="40vh";ul.style.overflow="auto";b.appendChild(ul);
+    const draw=()=>{ul.replaceChildren();const qq=q.value.trim().toLowerCase();
+      cos.filter(c=>!qq||c.name.toLowerCase().includes(qq)||(c.people||[]).some(p=>(p.name||"").toLowerCase().includes(qq))).slice(0,300).forEach(c=>{
+        const li=el("li");const n=el("div","pn",c.name+((c.people||[]).length?" · "+c.people.length:""));li.appendChild(n);
+        if((c.people||[]).length){n.style.cursor="pointer";n.onclick=()=>showConnections(c);}
+        ul.appendChild(li);});};
+    q.oninput=draw;draw();openCon();
+  }
+  $("btnCon").onclick=renderConManager;
+
+  /* ---------- tabs ---------- */
+  function showTab(t){
+    document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+    ["jobs","studio","tracker"].forEach(v=>$("view-"+v).classList.toggle("hide",v!==t));
+    try{history.replaceState(null,"","#"+t);}catch(e){}
+    if(t==="studio")fillStudio();
+  }
+  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+  function openStudio(id){showTab("studio");$("sJob").value=id;onJobChange();window.scrollTo(0,0);}
+
+  /* ---------- CV library ---------- */
+  function applyCvs(list){
+    cvs=(Array.isArray(list)&&list.length)?list:DEFAULT_CVS.slice();
+    CV={};cvs.forEach(c=>CV[c.key]=c.name);
+    const m=$("f-cv"),mv=m.value;opts(m,cvNames(),mv,true);
+    renderLibrary();fillStudio();
+  }
+  function renderLibrary(){
+    const box=$("cvlist");box.replaceChildren();
+    cvs.forEach(c=>{
+      const it=el("div","cvitem"+($("sCv").value===c.key?" on":""));
+      it.appendChild(el("div","nm",c.name));
+      const lines=c.text?c.text.split("\n").length:0;
+      it.appendChild(el("div","note",(lines?lines+" שורות · ":"אין טקסט · ")+trows.filter(x=>x.cvUsed===c.name).length+" הגשות"));
+      const kw=el("div");kwOf(c.text).slice(0,6).forEach(k=>kw.appendChild(el("span","chip c-ind",k)));it.appendChild(kw);
+      const ac=el("div","acts");ac.style.marginTop="6px";
+      const use=el("button","btn sm","בחירה");use.onclick=()=>{$("sCv").value=c.key;renderAnalysis();renderLibrary();};ac.appendChild(use);
+      if(c.fileId){const a=el("a","btn sm","📄 קובץ");a.href="/_blob/"+c.fileId;a.target="_blank";a.rel="noopener";ac.appendChild(a);}
+      if(canWrite&&db){const d=el("button","btn sm danger","מחיקה");d.onclick=()=>{if(cvs.length<=1){toast("צריכה להישאר לפחות גרסה אחת");return;}
+        if(d.dataset.c)saveCvs(cvs.filter(x=>x.key!==c.key));else{d.dataset.c=1;d.textContent="ללחוץ שוב";setTimeout(()=>{d.dataset.c="";d.textContent="מחיקה";},3500);}};ac.appendChild(d);}
+      it.appendChild(ac);box.appendChild(it);
+    });
+  }
+  function saveCvs(list){applyCvs(list);renderJobs();renderKpis();return db.doc("config/cvs").update({list,updatedAt:new Date().toISOString()}).catch(()=>toast("שמירת הגרסאות נכשלה",4000));}
+  function readBuf(f){return f.arrayBuffer?f.arrayBuffer():new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsArrayBuffer(f);});}
+  async function pdfLines(file){
+    const lib=window.pdfjsLib;if(!lib)throw new Error("pdf");
+    try{lib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}catch(e){}
+    const pdf=await lib.getDocument({data:new Uint8Array(await readBuf(file)),isEvalSupported:false}).promise;
+    const out=[];
+    for(let p=1;p<=Math.min(pdf.numPages,4);p++){
+      const tc=await (await pdf.getPage(p)).getTextContent();
+      const items=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5]}));
+      const lines=[];
+      items.forEach(it=>{const L=lines.find(l=>Math.abs(l.y-it.y)<2.5);if(L)L.items.push(it);else lines.push({y:it.y,items:[it]});});
+      lines.sort((a,b)=>b.y-a.y).forEach(l=>{
+        const heb=l.items.some(i=>/[֐-׿]/.test(i.s));l.items.sort((a,b)=>heb?b.x-a.x:a.x-b.x);
+        let t="";l.items.forEach((i,k)=>{t+=(k&&!/\s$/.test(t)&&!/^\s/.test(i.s)?" ":"")+i.s;});
+        t=t.replace(/[​-‏﻿]/g,"").replace(/\s+/g," ").trim();if(t)out.push(t);
+      });
+    }
+    return out.join("\n").slice(0,12000);
+  }
+  $("cvFiles").onchange=async e=>{
+    const files=[...e.target.files];e.target.value="";if(!files.length||!db)return;
+    let list=cvs.slice();
+    for(const f of files){
+      $("cvUpMsg").textContent="מעבד את "+f.name+"…";
+      try{
+        const isPdf=/\.pdf$/i.test(f.name)||f.type==="application/pdf";
+        const text=isPdf?await pdfLines(f):String(await f.text()).slice(0,12000);
+        if(!text.trim())throw new Error("לא נמצא טקסט (ייתכן שהקובץ סרוק)");
+        let name=f.name.replace(/\.(pdf|txt|md)$/i,"").replace(/[_-]+/g," ").replace(/\s+/g," ").trim();
+        while(list.some(c=>c.name===name))name+=" (2)";
+        let k=name.toLowerCase().replace(/\bcv\b/g,"").replace(/[^0-9a-z]+/g,"-").replace(/^-+|-+$/g,"")||("cv"+(list.length+1));
+        while(list.some(c=>c.key===k))k+="2";
+        const entry={key:k,name,focus:"",text};
+        if(isPdf){try{const as=await claude.use("assets");if(as){const up=await as.upload(f);entry.fileId=up.id;entry.fileName=f.name;}}catch(err){}}
+        list.push(entry);toast("\""+name+"\" נשמר ✓");
+      }catch(err){toast(f.name+": "+(err.message||"ההעלאה נכשלה"),5000);}
+    }
+    $("cvUpMsg").textContent="";
+    if(list.length!==cvs.length)await saveCvs(list);
+  };
+
+  /* ---------- studio ---------- */
+  function fillStudio(){
+    const sj=$("sJob"),jv=sj.value,sc=$("sCv"),cv=sc.value;
+    const list=visibleJobs().filter(j=>j.status!=="closed").sort((a,b)=>String(b.firstSeen||"").localeCompare(String(a.firstSeen||"")));
+    sj.replaceChildren();list.forEach(j=>sj.appendChild(new Option((j.company||"—")+" — "+(j.title||""),j.id)));
+    if(jv&&!list.some(j=>j.id===jv)){const j=jobs.find(x=>x.id===jv);if(j)sj.insertBefore(new Option((j.company||"—")+" — "+(j.title||""),j.id),sj.firstChild);}
+    if(jv)sj.value=jv;
+    sc.replaceChildren();cvs.forEach(c=>sc.appendChild(new Option(c.name+(c.text?"":" (ללא טקסט)"),c.key)));
+    if(cv&&CV[cv])sc.value=cv;
+    renderAnalysis();
+  }
+  function curJob(){return jobs.find(j=>j.id===$("sJob").value);}
+  function curCv(){return cvs.find(c=>c.key===$("sCv").value);}
+  function onJobChange(){
+    const j=curJob();if(!j)return;const t=tailored[j.id];
+    $("sCv").value=(t&&t.cvKey&&CV[t.cvKey])?t.cvKey:(CV[j.cv]?j.cv:$("sCv").value);
+    $("sJd").value=(t&&t.jd)||j.jd||"";
+    if(t&&t.text){showResult(t.text);$("tailorMsg").textContent="גרסה מותאמת שמורה מ־"+fmt(t.createdAt);}
+    else{$("previewWrap").classList.add("hide");$("fitCard").classList.add("hide");$("tailorMsg").textContent="";currentCv="";}
+    renderAnalysis();renderLibrary();
+  }
+  function renderAnalysis(){
+    const j=curJob(),c=curCv(),box=$("analysis");box.replaceChildren();
+    if(!j||!c){box.appendChild(el("p","note","בחר משרה וגרסת קו\"ח."));return;}
+    const m=matchScore([j.title,j.reasons,$("sJd").value||j.jd].join(" \n "),c);
+    const col=m.score==null?"#94a3b8":m.score>=75?"#16a34a":m.score>=50?"#d97706":"#dc2626";
+    const ring=el("div");const r=el("div","ring");r.style.background="conic-gradient("+col+" "+((m.score||0)*3.6)+"deg,#e2e8f0 0)";
+    const inner=el("div",null,m.score==null?"—":m.score+"%");inner.style.color=col;r.appendChild(inner);ring.appendChild(r);
+    const cap=el("div","note","התאמת מילות מפתח");cap.style.textAlign="center";cap.style.marginTop="4px";ring.appendChild(cap);
+    const d=el("div");
+    const l1=el("div");l1.appendChild(el("b",null,"תואמות ("+m.matched.length+"): "));m.matched.forEach(k=>l1.appendChild(el("span","chip c-g",k)));if(!m.matched.length)l1.appendChild(el("span","sub","—"));
+    const l2=el("div");l2.style.marginTop="6px";l2.appendChild(el("b",null,"חסרות ("+m.missing.length+"): "));m.missing.forEach(k=>l2.appendChild(el("span","chip c-r",k)));if(!m.missing.length)l2.appendChild(el("span","chip c-g","אין"));
+    const l3=el("div","note",($("sJd").value.trim()?"כולל תיאור המשרה שהודבק.":"מבוסס על כותרת המשרה וההערות. הדבקת תיאור המשרה תדייק.")+(j.score!=null?" · ציון הסוכן: "+j.score+"%":""));l3.style.marginTop="6px";
+    d.append(l1,l2,l3);
+    const cn=connectionsFor(j.company);
+    if(cn){const l4=el("div");l4.style.marginTop="8px";const ch=el("span","chip c-con","🤝 "+((cn.people||[]).length?("יש לך "+cn.people.length+" קשרים ב־"+cn.name):"יש לך קשר ב־"+cn.name)+" – כדאי לבקש הפניה");ch.onclick=()=>showConnections(cn,j);l4.appendChild(ch);d.appendChild(l4);}
+    box.append(ring,d);
+  }
+  $("sJob").addEventListener("change",onJobChange);
+  $("sCv").addEventListener("change",()=>{renderAnalysis();renderLibrary();});
+  let jdT;$("sJd").addEventListener("input",()=>{clearTimeout(jdT);jdT=setTimeout(renderAnalysis,300);});
+
+    const TAILOR_RULES=`You are an expert tech recruiter rewriting a junior developer's CV for ONE specific job posting in Israel.
+
+STEP A – analyse the job (internally, don't output this): list its must-have skills, nice-to-haves, key responsibilities (e.g. "end-to-end feature ownership", "clean code", "collaboration with product/QA") and the exact keywords an ATS would scan for.
+
+STEP B – write the tailored CV.
+HONESTY (overrides everything):
+- Use ONLY facts present in the candidate's CV. Never invent employers, dates, projects, technologies, numbers, team sizes, percentages or results.
+- The only metrics you may use are ones written in the CV (e.g. "30+ active users"). Never create new numbers. Where no number exists, describe a concrete qualitative outcome that the CV supports (e.g. "fewer redundant API calls", "secure login", "documented API for frontend integration").
+- A job requirement the CV does not show (e.g. React Native, Postgres, Python) must NOT be added. It goes under "פערים".
+
+AI SCREENING (assume an AI/ATS ranks every applicant's CV against this job before a human reads it):
+- Use the job's EXACT terms and spelling for every skill the CV truly supports (e.g. "Node.js" not "Node", "REST APIs", "CI/CD", "TypeScript", "AI coding tools", "code review"). If the job uses an acronym, write the full form once with the acronym, e.g. "Model Context Protocol (MCP)".
+- Every must-have keyword the CV supports must appear at least twice: once in SKILLS and once in context inside a Profile sentence or a project bullet (AI rankers weigh skills shown in use, not bare lists).
+- Mirror the job's key responsibility phrases in bullets where the CV supports them (e.g. "translated requirements into working features", "reviewed and validated AI-generated code").
+- Keep a machine-readable structure: standard headings (PROFILE, TECHNICAL SKILLS, PROJECTS, EDUCATION, LANGUAGES), one column, plain text, no tables, icons, images or text boxes, consistent date format "Mon YYYY – Mon YYYY".
+- Write the degree exactly as "B.Sc. in Computer Science" so degree filters match.
+- NEVER keyword-stuff, repeat a term unnaturally, hide text or add a skill the CV doesn't show: modern AI screeners penalise it and a human will see it. Missing must-haves go under "פערים".
+
+BULLETS – Google's X-Y-Z formula: "Accomplished [X] as measured by [Y], by doing [Z]".
+- Start with a strong past-tense verb (Built, Designed, Delivered, Reduced, Implemented, Owned…).
+- X = the outcome/what was achieved; Y = the measure (a CV metric, or a concrete qualitative result); Z = how, naming the specific technologies.
+- NO REPETITION inside a project: each technology is named in ONE bullet only (the "Tech:" line already lists the stack). E.g. if one bullet explains the React/Node/Express/MongoDB integration, the ownership/delivery bullet must not list them again – it focuses on the outcome and the deployment. Don't reuse the same verb or phrase in two bullets of the CV.
+- No first person ("I", "my"): CV bullets start with the verb.
+- EMPHASIS: in every project/experience bullet wrap 1–3 key phrases in **double asterisks** – the measurable result (e.g. **30+ active users**, **~500ms to ~5ms**) and the technologies/skills this job asks for. Never bold whole sentences; don't use ** anywhere else.
+- One line to max two lines each. 3–5 bullets for the most relevant project, 2–4 for the others. Keep every substantive detail from the original bullets – rewrite, don't shorten into a checklist. Never output bare fragments like "Used Redis caching".
+- Order bullets and projects by relevance to THIS job; mirror the job's wording where the CV truly supports it (e.g. a CV that shows building a feature from frontend to backend to deployment supports "end-to-end feature ownership").
+
+OTHER SECTIONS
+- Title line: match the job's role title when honest (e.g. "Full Stack Developer"), but NEVER write "Junior" anywhere in the CV.
+- Projects: include ONLY projects that have a GitHub link or a live-site link, and keep their links line. A project without a link must not appear.
+- Profile (opening paragraph) – FOCUSED on this job only, max 3 sentences / ~55 words:
+  1. Open with the job's #1 priority in its own words (e.g. for a frontend job: building interactive, responsive web interfaces with React/TypeScript).
+  2. ONE proof point that is relevant to THIS job's focus. Use a metric only if it proves something the job cares about: for a frontend/UI job prefer the product result (e.g. "30+ active users") and leave backend metrics (cache latency, DB) to the project bullets; for a backend/Node/performance job a latency metric is a good proof point. Never stack two unrelated metrics in the profile.
+  3. Optionally one soft skill the job explicitly asks for and the CV supports. No generic filler ("passionate", "hard-working", "team player" unless the job asks for it), no list of every technology.
+- Skills: put the job's required technologies first within each line; drop items irrelevant to this job if space is tight.
+- EXPERIENCE section: include a job only if it is relevant to THIS role. Non-technical jobs (e.g. retail sales / customer service) are NOT relevant to developer roles (Full Stack, Frontend, Backend, Software Engineer, QA/automation) – OMIT the whole EXPERIENCE section for those; the projects carry the CV. Keep a non-technical job only when the posting is customer-facing (technical support, customer success, implementation, solutions roles) – then use the accurate wording from the additional facts.
+- Keep education and languages.
+- Never include the candidate's home address, city of residence or any personal location.
+
+LENGTH – MUST FIT ONE A4 PAGE: max ~430 words in the CV part. Profile max 3 lines. Max 4 bullets for the most relevant project, max 3 for others. If still long, shorten the least relevant items (e.g. the hackathon line) – never cut the strongest results.
+
+LAYOUT (the PDF renderer relies on it – follow exactly):
+- Section headings in CAPS (English) or a short Hebrew heading on its own line.
+- Skills: one line per category, each starting with "• " and written as "Category: item, item, item".
+- Each project = line 1: project name and short descriptor ONLY (no technologies on this line); line 2: "Tech: React | TypeScript | Node.js ..." (Hebrew CV: "טכנולוגיות: ..."); line 3: the links line; then the "• " bullets.
+- Education = line 1: degree and dates; line 2: institution name only (no city); line 3: "• GPA: NN" if the CV states it; then any hackathon or course the same way (name + date, institution, one "• " line).
+- Languages: "Language: level" per line, no bullets.
+- Line 1 = name. Line 2 = role title. Line 3 = exactly: ${CONFIG.candidate.email} | ${CONFIG.candidate.phone} | LinkedIn | GitHub
+- Under each project keep its links line, with these real URLs: ${CONFIG.candidate.projectLinks}.
+
+OUTPUT (plain text, no markdown, no tables, no code fences):
+1) The full tailored CV in the requested language, simple section headings, "• " bullets.
+2) A line "-----", then a Hebrew section "מה שיניתי" (3–6 bullets: which job keywords you targeted and where).
+3) A Hebrew section "פערים": job requirements the CV does not show, each with a one-line tip, or "אין פערים משמעותיים".
+4) A Hebrew section "בדיקת סינון AI": the job's must-have keywords, each marked ✓ (where it appears in the CV: skills / profile / bullet) or ✗ (missing – honest gap), and one line with the share of must-haves covered.
+5) A Hebrew section "הערכת התאמה": first line exactly "ציון: NN" (0–100, an HONEST estimate of how well the candidate fits this job – not of the CV's quality), then 1–2 sentences of honest verdict; say plainly if the job is a stretch.`;
+  function jobBrief(j,jd){return [j.title&&("Title: "+j.title),j.company&&("Company: "+j.company),j.location&&("Location: "+j.location),j.workMode&&("Work mode: "+j.workMode),j.seniority&&("Seniority: "+j.seniority),jd&&("Posting text:\n"+jd),j.reasons&&("Why it matched (agent note): "+j.reasons),j.gaps&&("Gaps noted by agent: "+j.gaps)].filter(Boolean).join("\n");}
+
+  $("btnTailor").onclick=async()=>{
+    const j=curJob(),c=curCv(),msg=$("tailorMsg");
+    if(!j||!c){msg.textContent="צריך לבחור משרה וגרסת קו\"ח.";return;}
+    if(!c.text){msg.textContent="לגרסה הזו אין טקסט – העלה אותה מחדש כקובץ.";return;}
+    if(!sampleFn){msg.textContent="יצירה עם Claude לא זמינה בתצוגה הזו.";return;}
+    const btn=$("btnTailor");btn.disabled=true;msg.textContent="Claude כותב גרסה מותאמת…";
+    const jd=$("sJd").value.trim();
+    const lang=$("sLang").value==="he"?"Hebrew":$("sLang").value==="en"?"English":"the same language as the job posting (if unclear, the language of the CV)";
+    const prompt=TAILOR_RULES+"\n\nWrite the tailored CV in "+lang+".\n\n=== JOB ===\n"+jobBrief(j,jd||j.jd||"")+"\n\n=== CANDIDATE CV (version: "+c.name+") ===\n"+c.text+(cvFacts?"\n\n=== ADDITIONAL VERIFIED FACTS FROM THE CANDIDATE (true, may be used in the CV, including their numbers – prefer them as the Y measure in relevant bullets) ===\n"+cvFacts:"");
+    let last=0;
+    try{
+      const res=await sampleFn(prompt,{modelTier:"complex",onText:({text})=>{const now=Date.now();if(now-last>700){last=now;showResult(text,true);}}});
+      showResult(res.text);
+      msg.textContent=res.truncated?"התשובה נקטעה – נסה שוב":"מוכן ✓ – עבור על הטקסט לפני שליחה.";
+      tailored[j.id]={cvKey:c.key,jd,text:res.text,createdAt:new Date().toISOString()};
+      if(canWrite&&db)db.doc("tailored/"+j.id).set(Object.assign({jobId:j.id,company:j.company||"",title:j.title||""},tailored[j.id])).catch(()=>{});
+      renderJobs();
+    }catch(e){msg.textContent=e&&e.code==="rate_limited"?"יותר מדי בקשות – נסה שוב בעוד דקה":e&&e.code==="not_granted"?"לא ניתנה הרשאה ליצירה":"היצירה נכשלה – נסה שוב";}
+    btn.disabled=false;
+  };
+  function splitResult(text){
+    const parts=String(text||"").split(/\n-{3,}\n/);const cv=parts[0].trim();
+    const sec={changes:[],gaps:[],fit:[],ai:[]};let cur=null;
+    parts.slice(1).join("\n").split("\n").forEach(l=>{const t=l.replace(/\*\*/g,"").replace(/^#+\s*/,"").trim();if(!t)return;
+      if(/^מה שיניתי/.test(t)){cur="changes";return;}if(/^פערים/.test(t)){cur="gaps";return;}if(/^הערכת התאמה/.test(t)){cur="fit";return;}if(/^בדיקת סינון/.test(t)){cur="ai";return;}
+      if(cur)sec[cur].push(t);});
+    const fit=sec.fit.join("\n");const sm=/ציון:\s*(\d{1,3})/.exec(fit);
+    return {cv,changes:sec.changes.join("\n"),gaps:sec.gaps.join("\n"),ai:sec.ai.join("\n"),score:sm?Math.min(100,+sm[1]):null,verdict:fit.replace(/ציון:\s*\d{1,3}\s*/,"").trim()};
+  }
+  function showResult(text,streaming){
+    const r=splitResult(text);currentCv=r.cv;
+    renderCv(r.cv);if(!streaming)$("cvEdit").value=r.cv;
+    const card=$("fitCard");
+    if(r.changes||r.gaps||r.verdict){
+      card.replaceChildren();const g=el("div","fit");
+      const left=el("div");const col=r.score==null?"#64748b":r.score>=75?"#15803d":r.score>=50?"#b45309":"#b91c1c";
+      const big=el("div","big",r.score==null?"—":r.score+"%");big.style.color=col;left.append(big,Object.assign(el("div","note","הערכת התאמה כנה"),{style:"text-align:center"}));
+      const right=el("div");if(r.verdict){const v=el("p",null,r.verdict);v.style.margin="0 0 8px";v.style.fontWeight="600";right.appendChild(v);}
+      const cols=el("div","fitcols");
+      const block=(title,txt,color)=>{const b=el("div");const h=el("b",null,title);h.style.color=color;b.appendChild(h);const ul=el("ul");
+        String(txt||"").split("\n").map(s=>s.replace(/^[•\-\*]\s*/,"").replace(/\*\*/g,"").trim()).filter(Boolean).forEach(s=>ul.appendChild(el("li",null,s)));if(!ul.childNodes.length)ul.appendChild(el("li",null,"—"));b.appendChild(ul);return b;};
+      cols.append(block("פערים",r.gaps,"#b91c1c"),block("מה שיניתי",r.changes,"#1e3a8a"));right.appendChild(cols);
+      if(r.ai){const ab=block("🤖 בדיקת סינון AI – מילות מפתח חובה",r.ai,"#0f766e");ab.style.marginTop="8px";right.appendChild(ab);}
+      g.append(left,right);card.appendChild(g);card.classList.remove("hide");
+    }else if(!streaming)card.classList.add("hide");
+  }
+
+  /* ---------- CV preview ---------- */
+  const PROFILE={linkedin:CONFIG.candidate.linkedin,github:CONFIG.candidate.github};
+  const HEB_SEC=/^(פרופיל|תקציר|אודות|כישורים|מיומנויות|ניסיון|פרויקטים|השכלה|שפות|הסמכות|קורסים|שירות צבאי|התנדבות)/;
+  const MON="(?:ינואר|פברואר|מרץ|אפריל|מאי|יוני|יולי|אוגוסט|ספטמבר|אוקטובר|נובמבר|דצמבר|Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)";
+  const DATE_RE=new RegExp("((?:"+MON+"\\.?\\s*)?\\d{4}(?:\\s*[-–—]\\s*(?:(?:"+MON+"\\.?\\s*)?\\d{4}|היום|כיום|Present))?)","g");
+  function inl(s,prof){
+    let h=esc(s);
+    h=h.replace(/(https?:\/\/[^\s|<]+)/g,u=>'<a href="'+u+'" target="_blank" rel="noopener">'+u+"</a>");
+    h=h.replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g,m=>'<a href="mailto:'+m+'">'+m+"</a>");
+    if(prof)h=h.replace(/\bLinkedIn\b/,'<a href="'+PROFILE.linkedin+'" target="_blank" rel="noopener">LinkedIn</a>').replace(/\bGitHub\b/,'<a href="'+PROFILE.github+'" target="_blank" rel="noopener">GitHub</a>');
+    return h.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/\*\*/g,"");
+  }
+  function cvToHtml(text){
+    const lines=String(text).replace(/●/g,"•").split("\n").map(s=>s.trim()).filter(Boolean);
+    let h="",ul=false,section="",prev="";const close=()=>{if(ul){h+="</ul>";ul=false;}};
+    const label=s=>{const m=/^([^:]{1,38}):\s*(.*)$/.exec(s);return m&&!/https?/i.test(m[1])?"<strong>"+esc(m[1].replace(/\*\*/g,""))+":</strong> "+inl(m[2]):inl(s);};
+    lines.forEach((t,i)=>{
+      const isLi=/^[•▪\-\*]\s+/.test(t),plain=t.replace(/\*\*/g,"");
+      if(i===0){h+='<div class="cv-name">'+esc(plain)+"</div>";return;}
+      if(i<=2&&!isLi&&(i===1||/@|\||\d{3}/.test(t))){h+=(i===1&&!/@/.test(t))?'<div class="cv-title">'+inl(t)+"</div>":'<div class="cv-contact">'+inl(t,true)+"</div>";prev="top";return;}
+      const isH=!isLi&&plain.length<=40&&!/[.,;:]$/.test(plain)&&((plain===plain.toUpperCase()&&/[A-Z]/.test(plain))||(HEB_SEC.test(plain)&&plain.split(/\s+/).length<=4));
+      if(isH){close();h+="<h3>"+esc(plain)+"</h3>";section=plain.toUpperCase();prev="h";return;}
+      const labelSec=/SKILL|TECHNICAL|LANGUAGE|כישור|שפות/.test(section);
+      if(isLi){if(!ul){h+="<ul>";ul=true;}const b=t.replace(/^[•▪\-\*]\s+/,"");h+="<li>"+(labelSec?label(b):inl(b))+"</li>";prev="li";return;}
+      close();
+      if(/^(github|live|tech|technologies|stack|טכנולוגיות|אתר|קישור)\s*:/i.test(plain)){h+='<p class="cv-meta">'+inl(t)+"</p>";prev="meta";return;}
+      if(labelSec){h+="<p>"+label(t)+"</p>";prev="p";return;}
+      const plainSec=/PROFILE|SUMMARY|ABOUT|פרופיל|תקציר|אודות/.test(section);
+      if(!plainSec&&(prev==="h"||prev==="li"||prev==="meta")&&plain.length<=130){
+        const parts=plain.split(DATE_RE);
+        h+='<div class="cv-ptitle">'+parts.map((seg,k)=>k%2?'<span class="cv-date"> | '+esc(seg.trim())+"</span>":esc(seg.replace(/\s*[|,–-]\s*$/,""))).join("")+"</div>";prev="title";return;
+      }
+      h+="<p>"+inl(t)+"</p>";prev="p";
+    });
+    close();return h;
+  }
+  function zoomPage(){const p=$("cvPage");const pp=p.parentElement,cs=getComputedStyle(pp);const w=pp.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2;p.style.zoom=w>0&&w<794?(w/794).toFixed(3):"";}
+  window.addEventListener("resize",()=>{clearTimeout(window.__zt);window.__zt=setTimeout(zoomPage,150);});
+  function fitPage(){
+    const p=$("cvPage");p.style.zoom="";let fs=11;p.style.maxHeight="none";p.style.fontSize=fs+"pt";
+    const max=Math.round(297*96/25.4);
+    while(p.scrollHeight>max&&fs>7.6){fs-=0.2;p.style.fontSize=fs.toFixed(1)+"pt";}
+    p.style.maxHeight="";zoomPage();
+  }
+  function renderCv(text){
+    const p=$("cvPage");const rtl=(String(text).slice(0,600).match(/[֐-׿]/g)||[]).length>20;
+    p.dir=rtl?"rtl":"ltr";p.style.textAlign=rtl?"right":"left";p.innerHTML=cvToHtml(text);
+    $("previewWrap").classList.remove("hide");requestAnimationFrame(fitPage);
+  }
+  $("btnEdit").onclick=()=>{const ta=$("cvEdit");ta.classList.toggle("hide");$("btnEdit").textContent=ta.classList.contains("hide")?"✎ עריכת טקסט":"סגירת עריכה";};
+  let edT;$("cvEdit").addEventListener("input",()=>{currentCv=$("cvEdit").value;renderCv(currentCv);clearTimeout(edT);
+    edT=setTimeout(()=>{const j=curJob();if(!j||!tailored[j.id]||!db)return;const rest=String(tailored[j.id].text||"").split(/\n-{3,}\n/).slice(1).join("\n-----\n");
+      tailored[j.id].text=currentCv+(rest?"\n-----\n"+rest:"");db.doc("tailored/"+j.id).update({text:tailored[j.id].text}).catch(()=>{});},1200);});
+  $("btnCopy").onclick=async()=>{const t=currentCv.replace(/\*\*/g,"");try{await navigator.clipboard.writeText(t);toast("הטקסט הועתק ✓");}
+    catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("הטקסט הועתק ✓");}catch(x){toast("ההעתקה לא זמינה – סמן והעתק ידנית");}ta.remove();}};
+  $("btnPrint").onclick=()=>{try{window.print();}catch(e){toast("ההדפסה לא זמינה כאן – השתמש ב\"שמירה כ־PDF\"",4000);}};
+  function renderTr(){
+    $("trInfo").innerHTML="";
+    if(transcript&&transcript.fileId){const a=el("a",null,"📄 "+(transcript.fileName||"גיליון ציונים"));a.href="/_blob/"+transcript.fileId;a.target="_blank";a.rel="noopener";$("trInfo").append("שמור: ",a);$("withTr").disabled=false;}
+    else{$("trInfo").textContent="לא הועלה גיליון ציונים";$("withTr").checked=false;$("withTr").disabled=true;}
+  }
+  async function mergeTranscript(cvBytes){
+    const L=await pdfLibs();const {PDFDocument}=L.PDFLib;
+    const r=await fetch("/_blob/"+transcript.fileId);if(!r.ok)throw new Error("transcript");
+    const out=await PDFDocument.load(cvBytes);const tr=await PDFDocument.load(await r.arrayBuffer(),{ignoreEncryption:true});
+    const pages=await out.copyPages(tr,tr.getPageIndices());pages.forEach(pg=>out.addPage(pg));
+    return await out.save();
+  }
+  $("trFile").onchange=async e=>{
+    const f=e.target.files[0];e.target.value="";if(!f||!db)return;
+    if(!/\.pdf$/i.test(f.name)&&f.type!=="application/pdf"){toast("אפשר להעלות רק PDF");return;}
+    try{const as=await claude.use("assets");if(!as)throw new Error("assets");toast("מעלה…");
+      const up=await as.upload(f);transcript={fileId:up.id,fileName:f.name,uploadedAt:new Date().toISOString()};
+      await db.doc("config/cvs").update({transcript});renderTr();$("withTr").checked=true;toast("גיליון הציונים נשמר ✓");}
+    catch(err){toast("ההעלאה נכשלה – נסה שוב",4000);}
+  };
+  $("btnPdf").onclick=async()=>{
+    const dl=await claude.use("downloads");if(!dl){toast("הורדה לא זמינה בתצוגה הזו");return;}
+    const j=curJob();const safe=String((j&&j.company)||"job").replace(/[^0-9A-Za-z֐-׿]+/g,"_").slice(0,30);
+    const b=$("btnPdf");b.disabled=true;toast("מכין PDF…");
+    try{let bytes=await buildCvPdf(currentCv,await pdfLibs());
+      if($("withTr").checked&&transcript&&transcript.fileId){bytes=await mergeTranscript(bytes);}
+      await dl.save({filename:CONFIG.candidate.name.replace(/\s+/g,"_")+"_CV_"+safe+($("withTr").checked&&transcript?"_with_transcript":"")+".pdf",data:bytes});toast("הקובץ ירד ✓");}
+    catch(e){toast(e&&e.code==="declined"?"ההורדה בוטלה":"יצירת ה־PDF נכשלה – נסה שוב",4000);}
+    b.disabled=false;
+  };
+
+    const PDF_ASSETS=CONFIG.pdfAssets;
+  let pdfLibsP=null;
+  function loadScript(src){return new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=()=>no(new Error("script"));document.head.appendChild(sc);});}
+  function pdfLibs(){
+    if(!pdfLibsP)pdfLibsP=(async()=>{
+      if(!window.PDFLib)await loadScript(PDF_ASSETS.lib);
+      if(!window.fontkit)await loadScript(PDF_ASSETS.fk);
+      const [reg,bold]=await Promise.all([PDF_ASSETS.reg,PDF_ASSETS.bold].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error("font");return r.arrayBuffer();})));
+      return {PDFLib:window.PDFLib,fontkit:window.fontkit,reg,bold};
+    })().catch(e=>{pdfLibsP=null;throw e;});
+    return pdfLibsP;
+  }
+  async function renderCvPdf(text,L,sc){
+    const {PDFDocument,rgb,PDFString}=L.PDFLib;
+    const PROFILE_LINKS={linkedin:CONFIG.candidate.linkedin,github:CONFIG.candidate.github};
+    const LINK_RE=/(https?:\/\/[^\s|]+|[\w.+-]+@[\w-]+\.[\w.-]+|\b[\w-]+\.(?:com|io|dev|app|net|org|co\.il)\/?[^\s|]*|\bLinkedIn\b|\bGitHub\b(?!\s*:))/gi;
+    let profOK=true;
+    function linkFor(m){const l=m.toLowerCase();if(l==="linkedin")return PROFILE_LINKS.linkedin;if(l==="github")return PROFILE_LINKS.github;if(/@/.test(m)&&!/^https?:/i.test(m))return "mailto:"+m.replace(/[.,;)]+$/,"");return (/^https?:/i.test(m)?m:"https://"+m).replace(/[.,;)]+$/,"");}
+    function addLink(pg,x,yy,w,size,url){const a=pdf.context.obj({Type:"Annot",Subtype:"Link",Rect:[x,yy-size*0.25,x+w,yy+size*0.95],Border:[0,0,0],A:{Type:"Action",S:"URI",URI:PDFString.of(url)}});pg.node.addAnnot(pdf.context.register(a));}
+    const pdf=await PDFDocument.create();pdf.registerFontkit(L.fontkit);
+    const fR=await pdf.embedFont(L.reg,{subset:true}),fB=await pdf.embedFont(L.bold,{subset:true});
+    pdf.setTitle(CONFIG.candidate.name+" – CV");pdf.setAuthor(CONFIG.candidate.name);
+    const main=text.split(/\n-{3,}\n/)[0].replace(/[​-‍‎‏﻿]/g,"").replace(/●/g,"•");
+    const HEB=/[֐-׿]/;
+    const docRtl=(main.slice(0,600).match(/[֐-׿]/g)||[]).length>20;
+    const W=595.28,H=841.89,M=sc<1?36:44,CW=W-2*M,LH=sc<0.9?1.27:1.32;
+    let page=pdf.addPage([W,H]),y=H-M;
+    const dark=rgb(0.07,0.07,0.08),acc=rgb(0.06,0.16,0.36),grey=rgb(0.33,0.33,0.36),link=rgb(0.11,0.3,0.85);
+    const MIR={"(":")",")":"(","[":"]","]":"[","{":"}","}":"{","<":">",">":"<"};
+    const cls=ch=>HEB.test(ch)?"R":/[A-Za-z0-9À-ɏ]/.test(ch)?"L":"N";
+    function segs(s,rtl){
+      const chars=[...s],t=chars.map(c=>cls(c));
+      const base=rtl?"R":"L";
+      for(let i=0;i<t.length;i++){if(t[i]!=="N")continue;let j=i;while(j<t.length&&t[j]==="N")j++;
+        const a=i>0?t[i-1]:base,b=j<t.length?t[j]:base;const r=(a===b)?a:base;for(let k=i;k<j;k++)t[k]=r;i=j-1;}
+      const runs=[];chars.forEach((c,i)=>{if(runs.length&&runs[runs.length-1].d===t[i])runs[runs.length-1].s.push(c);else runs.push({d:t[i],s:[c]});});
+      return rtl?runs.reverse():runs;
+    }
+    function drawLine(ln,x0,yy,font,size,color,rtl){
+      const rs=segs(ln,rtl);let x=x0;
+      rs.forEach(r=>{
+        if(r.d==="L"){const str=r.s.join("");let last=0,m;LINK_RE.lastIndex=0;
+          while((m=LINK_RE.exec(str))){
+            if(/^(linkedin|github)$/i.test(m[0])&&!profOK)continue;
+            const pre=str.slice(last,m.index);if(pre){page.drawText(pre,{x,y:yy,size,font,color});x+=font.widthOfTextAtSize(pre,size);}
+            const tok=m[0].replace(/[.,;)]+$/,""),tw=font.widthOfTextAtSize(tok,size);
+            page.drawText(tok,{x,y:yy,size,font,color:link});addLink(page,x,yy,tw,size,linkFor(tok));
+            page.drawLine({start:{x,y:yy-1.2},end:{x:x+tw,y:yy-1.2},thickness:0.4,color:link});
+            x+=tw;last=m.index+tok.length;LINK_RE.lastIndex=last;
+          }
+          const rest=str.slice(last);if(rest){page.drawText(rest,{x,y:yy,size,font,color});x+=font.widthOfTextAtSize(rest,size);}}
+        else{const ws=r.s.map(c=>font.widthOfTextAtSize(MIR[c]||c,size));const tot=ws.reduce((a,b)=>a+b,0);let xr=x+tot;
+          r.s.forEach((c,k)=>{xr-=ws[k];const g=MIR[c]||c;if(g!==" ")page.drawText(g,{x:xr,y:yy,size,font,color});});x+=tot;}
+      });
+    }
+    function wrap(s,font,size,width){
+      const words=s.split(/\s+/).filter(Boolean),lines=[];let cur="";
+      words.forEach(w=>{const tr=cur?cur+" "+w:w;if(font.widthOfTextAtSize(tr,size)<=width||!cur)cur=tr;else{lines.push(cur);cur=w;}});
+      if(cur)lines.push(cur);return lines;
+    }
+    function need(h){if(y-h<M){page=pdf.addPage([W,H]);y=H-M;}}
+    function line(s,{font=fR,size=10*sc,color=dark,indent=0,gap=3*sc,rtl=docRtl}={}){
+      mixed([{t:s,f:font}],{size,color,indent,gap,rtl});
+    }
+    function wrapMixed(parts,size,width){
+      const words=[];let prevEndSp=true;
+      emph(parts).forEach(p=>{const txt=String(p.t);const ws=txt.split(/\s+/).filter(Boolean);
+        ws.forEach((w,k)=>words.push({t:w,f:p.f,c:p.c,glue:k===0&&!prevEndSp&&!/^\s/.test(txt)}));
+        if(ws.length)prevEndSp=/\s$/.test(txt);});
+      const lines=[];let cur=[],cw=0;
+      words.forEach(w=>{const ww=w.f.widthOfTextAtSize(w.t,size),sp=(cur.length&&!w.glue)?w.f.widthOfTextAtSize(" ",size):0;
+        if(cur.length&&cw+sp+ww>width){lines.push(cur);cur=[w];cw=ww;}else{cur.push(w);cw+=sp+ww;}});
+      if(cur.length)lines.push(cur);
+      return lines.map(ws=>{const ps=[];ws.forEach(w=>{const l=ps[ps.length-1];const sp=(ps.length||l)&&!w.glue?" ":"";if(l&&l.f===w.f&&l.c===w.c)l.t+=sp+w.t;else ps.push({t:(ps.length?sp:"")+w.t,f:w.f,c:w.c});});return ps;});
+    }
+    function emph(parts){const out=[];parts.forEach(p=>{if(p.f!==fR||!/\*\*/.test(p.t)){out.push(p);return;}
+      String(p.t).split(/(\*\*[^*]+\*\*)/).forEach(seg=>{if(!seg)return;const b=/^\*\*([^*]+)\*\*$/.exec(seg);out.push(b?{t:b[1],f:fB,c:p.c}:{t:seg.replace(/\*\*/g,""),f:fR,c:p.c});});});return out;}
+    function mixed(parts,{size=10*sc,color=dark,indent=0,gap=3*sc,rtl=docRtl,bullet=false}={}){
+      const lh=size*LH;
+      wrapMixed(parts,size,CW-indent).forEach((ps,k)=>{
+        need(lh);
+        const ws=ps.map(p=>p.f.widthOfTextAtSize(p.t,size)),tot=ws.reduce((a,b)=>a+b,0);
+        if(bullet&&k===0){const bx=rtl?(W-M-6*sc):(M+2*sc);const bs=size*0.32;page.drawRectangle({x:bx,y:y-size+size*0.28,width:bs,height:bs,color:acc});}
+        let x=rtl?(W-M-indent-tot):(M+indent);
+        const order=rtl?ps.map((p,i)=>i).reverse():ps.map((p,i)=>i);
+        order.forEach(i=>{const p=ps[i];const t=rtl?p.t.trim():p.t;const off=rtl?(ws[i]-p.f.widthOfTextAtSize(t,size)):0;
+          drawLine(t,x+(rtl?off/2:0),y-size,p.f,size,(p.c||color),rtl);x+=ws[i];});
+        y-=lh;});
+      y-=gap;
+    }
+    const LINKLINE=/^(github|live|tech|technologies|stack|טכנולוגיות|אתר|קישור|links?)\s*:/i;
+    function labelParts(s){
+      const m=/^([^:：]{1,38})[:：]\s*(.*)$/.exec(s);
+      if(!m||/https?/i.test(m[1])||LINKLINE.test(s))return [{t:s,f:fR}];
+      return [{t:m[1]+":",f:fB},{t:" "+m[2],f:fR}];
+    }
+    const rows=main.split("\n").map(s=>s.trim()).filter(Boolean).map(s=>/^[•\-\*]\s/.test(s)||/^\S[^*]*:\s/.test(s)?s:(/^\*\*[^*]+\*\*$/.test(s)?s.replace(/\*\*/g,""):s));
+    let section="",prev="";
+    rows.forEach((t,i)=>{
+      profOK=i<=3;
+      const isLi=/^[•\-\*]\s*/.test(t);
+      if(i===0){line(t,{font:fB,size:20*sc,color:acc,gap:2*sc});prev="top";return;}
+      if(i<=2&&!isLi&&t.length<=110&&(i===1||/@|\||\d{3}/.test(t))){line(t,{size:(i===1?12:9.5)*sc,color:i===1?dark:grey,font:i===1?fB:fR,gap:(i===1?1:6)*sc});prev="top";return;}
+      const HEB_SEC=/(פרופיל|תקציר|אודות|כישורים|מיומנויות|ניסיון|פרויקטים|השכלה|שפות|הסמכות|קורסים|שירות צבאי|התנדבות|תחביבים)/;
+      const isH=!isLi&&t.length<=40&&!/[.,;:]$/.test(t)&&((t===t.toUpperCase()&&/[A-Z]/.test(t))||(/^[\u0590-\u05ff\s"'״׳&/–-]+$/.test(t)&&t.split(/\s+/).length<=4&&HEB_SEC.test(t)));
+      if(isH){y-=5*sc;need(26*sc);line(t,{font:fB,size:12*sc,color:acc,gap:0});page.drawLine({start:{x:M,y:y+1},end:{x:W-M,y:y+1},thickness:0.7,color:acc});y-=4*sc;section=t.toUpperCase();prev="h";return;}
+      const labelSec=/SKILL|TECHNICAL|LANGUAGE|כישור|שפות/.test(section);
+      const plainSec=/PROFILE|SUMMARY|ABOUT|OBJECTIVE|פרופיל|תקציר|אודות/.test(section);
+      if(isLi){
+        const body=t.replace(/^[•\-\*]\s*/,"");
+        mixed(labelSec?labelParts(body):[{t:body,f:fR}],{indent:12*sc,bullet:true,gap:1.5*sc});prev="li";return;
+      }
+      if(LINKLINE.test(t)||(/\|/.test(t)&&!/https?:/.test(t)&&t.split("|").length>=3&&prev!=="li"&&prev!=="h")){
+        mixed(labelParts(t),{size:9.5*sc,color:grey,gap:1.5*sc});
+        // labels like "Tech:" stay regular-weight
+        prev="meta";return;
+      }
+      if(labelSec){mixed(labelParts(t),{gap:2*sc});prev="p";return;}
+      const pm=/^(.*?)\s*(\([^)]*[|,][^)]*\))\s*$/.exec(t);
+      if(!plainSec&&(prev==="h"||prev==="li")&&(pm?pm[1]:t).length<=110){
+        const DATE=/((?:(?:ינואר|פברואר|מרץ|אפריל|מאי|יוני|יולי|אוגוסט|ספטמבר|אוקטובר|נובמבר|דצמבר|Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s*)?\d{4}(?:\s*[-–—]\s*(?:(?:(?:ינואר|פברואר|מרץ|אפריל|מאי|יוני|יולי|אוגוסט|ספטמבר|אוקטובר|נובמבר|דצמבר|Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s*)?\d{4}|היום|כיום|Present|Today))?)/gi;
+        const base=pm?pm[1]:t;const parts=[];
+        base.split(DATE).forEach((seg,k)=>{if(!seg)return;if(k%2===1)parts.push({t:(parts.length?" | ":"")+seg.trim()+" ",f:fR,c:grey});else if(seg.trim())parts.push({t:seg.trim().replace(/^[|,–-]\s*|\s*[|,–-]$/g,""),f:fB});});
+        if(pm)parts.push({t:" "+pm[2],f:fR,c:grey});
+        y-=(prev==="li"?3:0)*sc;mixed(parts,{gap:1.5*sc});prev="title";return;
+      }
+      line(t,{size:10*sc,gap:2*sc});prev="p";
+    });
+    return {bytes:await pdf.save(),pages:pdf.getPageCount()};
+  }
+  async function buildCvPdf(text,L){
+    let r=null;
+    for(const sc of [1,0.96,0.92,0.88,0.84,0.8,0.76,0.72]){r=await renderCvPdf(text,L,sc);if(r.pages===1)return r.bytes;}
+    return r.bytes;
+  }
+
+
+
+  async function exportTrackerCsv(){
+    const head=["שם החברה","התפקיד","תאריך הגשה","ימים מאז ההגשה","איך הגשתי","התאמתי קו\"ח?","גרסת קו\"ח","תשובה","שלחתי תזכורת?","קיבלתי עדכון?","הערות","קישור לתשובה/מייל"];
+    const sorted=[...trows].sort((a,b)=>String(a.date||"9").localeCompare(String(b.date||"9")));
+    const rows=sorted.map(r=>{const d=daysSince(r.date);return [r.company,r.title,r.date,d,r.how,r.tailored,r.cvUsed||"",r.response,r.reminder,r.gotUpdate,r.notes,r.reply];});
+    const csv="\ufeff"+[head].concat(rows).map(r=>r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+    const dl=await claude.use("downloads");
+    if(!dl){$("t-msg").textContent="הורדה לא זמינה בתצוגה הזו";return;}
+    try{await dl.save({filename:"applications_"+todayStr()+".csv",data:new TextEncoder().encode(csv)});$("t-msg").textContent="הקובץ ירד ✓";}
+    catch(e){$("t-msg").textContent=e&&e.code==="declined"?"ההורדה בוטלה":"ההורדה נכשלה";}
+  }
+    function exportXlsx(){
+    if(typeof XLSX==="undefined"){$("t-msg").textContent="ספריית ה־Excel לא נטענה";return;}
+    const wb=XLSX.utils.book_new();
+    const sheets=(tother&&tother.sheets)||{};
+    const order=(tother&&tother.order)||Object.keys(sheets);
+    const addOther=name=>{const rows=(sheets[name]||[]).map(o=>o.c||[]);if(!rows.length)return;const s=XLSX.utils.aoa_to_sheet(rows);Object.keys(s).forEach(k=>{const c=s[k];if(k[0]!=="!"&&c&&c.t==="s"&&/^=/.test(c.v))s[k]={t:"n",f:c.v.slice(1)};});XLSX.utils.book_append_sheet(wb,s,name.slice(0,31));};
+    if(order[0])addOther(order[0]);
+    const head=["שם החברה","התפקיד","תאריך הגשה","ימים מאז ההגשה","איך הגשתי","התאמתי קו\"ח?","גרסת קו\"ח","תשובה","שלחתי תזכורת?","קיבלתי עדכון?","הערות","קישור לתשובה/מייל","תיאור התפקיד"];
+    const sorted=[...trows].sort((a,b)=>String(a.date||"9").localeCompare(String(b.date||"9")));
+    const ws={};const N=head.length;const enc=(r,c)=>XLSX.utils.encode_cell({r,c});
+    const bd={style:"thin",color:{rgb:"D3DCE6"}};const border={top:bd,bottom:bd,left:bd,right:bd};
+    const base=(fill,extra)=>Object.assign({font:{name:"Arial",sz:10,color:{rgb:"1F2937"}},alignment:{vertical:"center",horizontal:"right",wrapText:true,readingOrder:2},border,fill:{patternType:"solid",fgColor:{rgb:fill}}},extra||{});
+    // title row
+    ws[enc(0,0)]={t:"s",v:"מעקב הגשות – "+CONFIG.candidate.name,s:{font:{name:"Arial",sz:16,bold:true,color:{rgb:"FFFFFF"}},fill:{patternType:"solid",fgColor:{rgb:"0A2540"}},alignment:{horizontal:"right",vertical:"center",readingOrder:2}}};
+    for(let c=1;c<N;c++)ws[enc(0,c)]={t:"s",v:"",s:{fill:{patternType:"solid",fgColor:{rgb:"0A2540"}}}};
+    const tot=sorted.length,pass=sorted.filter(r=>r.response==="עברתי").length,rej=sorted.filter(r=>r.response==="לא עברתי").length,wait=tot-pass-rej;
+    ws[enc(1,0)]={t:"s",v:"סה\"כ "+tot+" הגשות · "+pass+" עברתי · "+rej+" לא עברתי · "+wait+" ממתינות · עודכן "+todayStr(),s:{font:{name:"Arial",sz:10,italic:true,color:{rgb:"4F6478"}},alignment:{horizontal:"right",readingOrder:2}}};
+    head.forEach((h,c)=>{ws[enc(2,c)]={t:"s",v:h,s:{font:{name:"Arial",sz:11,bold:true,color:{rgb:"FFFFFF"}},fill:{patternType:"solid",fgColor:{rgb:"1F5F99"}},alignment:{horizontal:"center",vertical:"center",wrapText:true,readingOrder:2},border}};});
+    const RESPC={"עברתי":["D1FADF","05603A"],"לא עברתי":["FDE2E1","9B1C1C"],"עברו שבועיים וטרם קיבלתי תשובה":["FEF3C7","92400E"]};
+    sorted.forEach((r,i)=>{
+      const R0=i+3;const zebra=i%2?"F3F7FB":"FFFFFF";
+      const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(r.date||"");
+      const vals=[r.company,r.title,null,null,r.how,r.tailored,r.cvUsed||"",r.response,r.reminder,r.gotUpdate,r.notes,r.reply,r.jd];
+      vals.forEach((v,c)=>{ws[enc(R0,c)]={t:"s",v:v==null?"":String(v),s:base(zebra)};});
+      ws[enc(R0,0)].s=base(zebra,{font:{name:"Arial",sz:10,bold:true,color:{rgb:"0A2540"}}});
+      if(m)ws[enc(R0,2)]={t:"n",v:(Date.UTC(+m[1],m[2]-1,+m[3])-Date.UTC(1899,11,30))/864e5,z:"dd/mm/yyyy",s:base(zebra,{alignment:{horizontal:"center",vertical:"center"}})};
+      else ws[enc(R0,2)]={t:"s",v:"",s:base(zebra)};
+      const ex=XLSX.utils.encode_cell({r:R0,c:2});
+      ws[enc(R0,3)]={t:"n",f:'IF('+ex+'="","",TODAY()-'+ex+')',s:base(zebra,{alignment:{horizontal:"center",vertical:"center"}})};
+      const rc=RESPC[r.response]||(r.response?null:["EEF2F6","4F6478"]);
+      if(rc)ws[enc(R0,7)]={t:"s",v:r.response||"ממתין",s:base(rc[0],{font:{name:"Arial",sz:10,bold:true,color:{rgb:rc[1]}},alignment:{horizontal:"center",vertical:"center",wrapText:true,readingOrder:2}})};
+      [5,8,9].forEach(c=>{const v=vals[c];if(v==="כן")ws[enc(R0,c)].s=base("E8F5E9",{font:{name:"Arial",sz:10,color:{rgb:"1B5E20"}},alignment:{horizontal:"center",vertical:"center"}});});
+      if(r.reply&&/^https?:/.test(r.reply)){ws[enc(R0,11)]={t:"s",v:"פתיחה",l:{Target:r.reply},s:base(zebra,{font:{name:"Arial",sz:10,underline:true,color:{rgb:"1F5F99"}},alignment:{horizontal:"center"}})};}
+    });
+    ws["!ref"]=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(3,sorted.length+2),c:N-1}});
+    ws["!merges"]=[{s:{r:0,c:0},e:{r:0,c:N-1}},{s:{r:1,c:0},e:{r:1,c:N-1}}];
+    ws["!cols"]=[{wch:24},{wch:34},{wch:12},{wch:9},{wch:18},{wch:9},{wch:18},{wch:20},{wch:9},{wch:9},{wch:40},{wch:10},{wch:40}];
+    ws["!rows"]=[{hpt:30},{hpt:18},{hpt:32}].concat(sorted.map(()=>({hpt:22})));
+    ws["!autofilter"]={ref:XLSX.utils.encode_range({s:{r:2,c:0},e:{r:Math.max(3,sorted.length+2),c:N-1}})};
+    XLSX.utils.book_append_sheet(wb,ws,"ניהול הגשת מועמדויות");
+    order.slice(1).forEach(addOther);
+    wb.Workbook={Views:[{RTL:true}]};
+    const buf=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+    (async()=>{
+      const dl=await claude.use("downloads");
+      if(!dl){$("t-msg").textContent="הורדה לא זמינה בתצוגה הזו";return;}
+      try{await dl.save({filename:"applications_tracker_"+todayStr()+".xlsx",data:new Uint8Array(buf)});$("t-msg").textContent="הקובץ ירד ✓";}
+      catch(e){$("t-msg").textContent=e&&e.code==="declined"?"ההורדה בוטלה":"ההורדה נכשלה";}
+    })();
+  }
+
+
+
+  /* ---------- tracker wiring ---------- */
+  opts($("f-how"),HOW,"",true);
+  RESP.forEach(v=>$("tr").appendChild(new Option(v,v)));
+  APP_STAGES.forEach(v=>$("tst").appendChild(new Option(v==="הוגש"?"כל ההגשות":"הגיעו לשלב: "+v,"ge:"+v)));
+  APP_STAGES.forEach(v=>{const o=new Option("נמצאים בשלב: "+v,"eq:"+v);$("tst").appendChild(o);});
+  $("tclear").onclick=()=>{$("tq").value="";$("tr").value="";$("tst").value="";renderTracker();};
+  $("t-addbtn").onclick=()=>{$("t-form").classList.remove("hide");$("f-date").value=todayStr();};
+  $("f-cancel").onclick=()=>$("t-form").classList.add("hide");
+  $("f-save").onclick=()=>{
+    const c=$("f-company").value.trim(),t=$("f-title").value.trim();
+    if(!c&&!t){$("t-msg").textContent="צריך לפחות שם חברה או תפקיד";return;}
+    saveRows([...trows,{id:newId(),company:c,title:t,date:$("f-date").value,how:$("f-how").value,cvUsed:$("f-cv").value,tailored:$("f-tailored").value,response:"",reminder:"",gotUpdate:"",notes:$("f-notes").value.trim(),jd:"",reply:""}]);
+    ["f-company","f-title","f-notes"].forEach(id=>$(id).value="");$("t-form").classList.add("hide");$("t-msg").textContent="נוסף ✓";
+  };
+  $("t-export").onclick=exportXlsx;
+  $("t-csv").onclick=exportTrackerCsv;
+  ["tq","tr","tst"].forEach(id=>$(id).addEventListener("input",renderTracker));
+
+  /* ---------- boot ---------- */
+  applyCvs(null);renderAgents();renderJobs();renderTr();
+  const h=(location.hash||"").slice(1);if(["studio","tracker"].includes(h))showTab(h);
+
+  (async()=>{
+    db=await claude.use("db");
+    if(!db){$("updated").textContent="לא ניתן לטעון את הנתונים בתצוגה הזו.";return;}
+    let loaded=false;const timer=setTimeout(()=>{if(!loaded)$("updated").textContent="הנתונים עוד לא נטענו – ייתכן שאין חיבור.";},10000);
+    db.collection("jobs").orderBy("score","desc").limit(1000).onSnapshot(snap=>{
+      if(!snap.metadata.fromCache){loaded=true;clearTimeout(timer);}
+      allDocs=snap.docs.map(d=>Object.assign({id:d.id},d.data()));
+      recompute();renderJobs();if(!$("view-studio").classList.contains("hide"))fillStudio();
+    },()=>{clearTimeout(timer);$("updated").textContent="שגיאה בטעינת המשרות.";});
+    let inboxRows=[],inboxPatches=[],trLoaded=false,merging=false;
+    const mergeInbox=async()=>{
+      if(merging||!trLoaded||!(inboxRows.length||inboxPatches.length)||!canWrite)return;merging=true;
+      const have=new Set(trows.map(r=>r.id));const add=inboxRows.filter(r=>r&&r.id&&!have.has(r.id));
+      let rows=[...trows,...add];
+      inboxPatches.forEach(pt=>{if(pt&&pt.id&&pt.set)rows=rows.map(r=>r.id===pt.id?Object.assign({},r,pt.set):r);});
+      try{if(add.length||inboxPatches.length)await saveRows(rows);await db.doc("tracker/inbox").update({rows:[],patches:[],mergedAt:new Date().toISOString()});}catch(e){}
+      merging=false;
+    };
+    /* ---- Google Sheets sync: append applications not yet in the sheet ---- */
+    const GS_ID=CONFIG.googleSheetId,GS_SERVER="Google Sheets";
+    let gsSynced=null,gsBusy=false,gsVer=0;
+    const gsMsg=t=>{const m=$("t-gsmsg");if(m)m.textContent=t;};
+    const gsRow=r=>[r.company||"לא צוין",r.title||"",r.date||"",null,r.how||"",r.tailored||"",r.cvUsed||"",r.response||"ממתין",r.reminder||"",r.gotUpdate||"",r.notes||"",(r.reply&&/^https:\/\//.test(r.reply))?r.reply:""];
+    const syncSheet=async(manual)=>{
+      if(!GS_ID||gsBusy||!trLoaded||gsSynced===null||!canWrite)return;
+      const todo=trows.filter(r=>r&&r.id&&!gsSynced.has(r.id)).sort((a,b)=>String(a.date||"0").localeCompare(String(b.date||"0")));
+      if(!todo.length){if(manual)gsMsg("Google Sheets מעודכן ✓");return;}
+      gsBusy=true;
+      try{
+        const mcp=await claude.use("mcp");
+        if(!mcp){gsBusy=false;gsMsg("");return;}
+        let have=new Set();
+        try{const ex=await mcp.callTool(GS_SERVER,"get_values",{spreadsheetId:GS_ID,range:"'הגשות'!A4:C"},{cache:false});
+          (((ex&&ex.payload)||{}).values||[]).forEach(v=>have.add([v[0],v[1],v[2]].map(x=>String(x||"").trim()).join("|")));}catch(e){}
+        const key=r=>[r.company||"לא צוין",r.title||"",gsDate(r.date)].map(x=>String(x).trim()).join("|");
+        const fresh=[];const seen=new Set();todo.forEach(r=>{const k=key(r);if(!have.has(k)&&!seen.has(k)){fresh.push(r);seen.add(k);}});
+        if(fresh.length)await mcp.callTool(GS_SERVER,"append_values",{spreadsheetId:GS_ID,range:"'הגשות'!A3:L",values:fresh.map(gsRow)},{cache:false});
+        todo.forEach(r=>gsSynced.add(r.id));
+        await db.doc("tracker/gsheet").set({synced:[...gsSynced],updatedAt:new Date().toISOString()});
+        gsMsg(fresh.length===0?"Google Sheets מעודכן ✓":fresh.length===1?"נוספה הגשה ל-Google Sheets ✓":"נוספו "+fresh.length+" הגשות ל-Google Sheets ✓");
+      }catch(e){
+        const c=e&&e.code;
+        gsMsg(c==="needs_reauth"?"צריך לחבר מחדש את Google Sheets בהגדרות claude.ai ← Connectors":
+              c==="server_not_connected"?"Google Sheets לא מחובר. אפשר להוסיף אותו בהגדרות claude.ai ← Connectors":
+              (c==="approval_required"||c==="not_in_manifest")?"צריך לאשר לדשבורד גישה ל-Google Sheets. לחץ על 'עדכון Google Sheets'":
+              "העדכון ל-Google Sheets לא הצליח. לפני שלוחצים שוב, כדאי לבדוק בגיליון שהשורה לא נוספה");
+        const b=$("t-gssync");if(b)b.classList.remove("hide");
+      }
+      gsBusy=false;
+    };
+    const gsDate=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||"");return m?m[3]+"/"+m[2]+"/"+m[1]:"";};
+    const norm=v=>String(v==null?"":v).trim();
+    gsDeleteRow=async(r)=>{
+      if(!GS_ID||!r||!gsSynced||!gsSynced.has(r.id))return;
+      try{
+        const mcp=await claude.use("mcp");if(!mcp)return;
+        gsMsg("מוחק גם מ-Google Sheets…");
+        const res=await mcp.callTool(GS_SERVER,"get_values",{spreadsheetId:GS_ID,range:"'הגשות'!A4:C"},{cache:false});
+        const vals=((res&&res.payload)||{}).values||[];
+        const want=[norm(r.company||"לא צוין"),norm(r.title),gsDate(r.date)];
+        let idx=-1;for(let i=vals.length-1;i>=0;i--){const v=vals[i]||[];if(norm(v[0])===want[0]&&norm(v[1])===want[1]&&norm(v[2])===want[2]){idx=i;break;}}
+        if(idx<0){gsMsg("ההגשה לא נמצאה ב-Google Sheets, אז אין מה למחוק שם");}
+        else{
+          await mcp.callTool(GS_SERVER,"update_spreadsheet",{spreadsheetId:GS_ID,requests:[{deleteDimension:{range:{sheetId:0,dimension:"ROWS",startIndex:3+idx,endIndex:4+idx}}}]},{cache:false});
+          gsMsg("ההגשה נמחקה גם מ-Google Sheets ✓");
+        }
+        gsSynced.delete(r.id);
+        await db.doc("tracker/gsheet").set({synced:[...gsSynced],updatedAt:new Date().toISOString()});
+      }catch(e){
+        const c=e&&e.code;
+        gsMsg(c==="needs_reauth"?"צריך לחבר מחדש את Google Sheets בהגדרות claude.ai ← Connectors":
+              (c==="approval_required"||c==="not_in_manifest")?"צריך לאשר לדשבורד גישה ל-Google Sheets כדי למחוק שם":
+              "ההגשה נמחקה מהדשבורד, אבל לא מ-Google Sheets. אפשר למחוק את השורה בגיליון ידנית");
+      }
+    };
+    $("t-gssync").onclick=()=>syncSheet(true);
+    if(GS_ID){const g=$("t-gsheet");g.href="https://docs.google.com/spreadsheets/d/"+GS_ID+"/edit";g.classList.remove("hide");}
+    db.doc("tracker/gsheet").onSnapshot(s=>{gsSynced=new Set(((s.exists&&s.data())||{}).synced||[]);setTimeout(()=>syncSheet(false),0);},()=>{});
+    db.doc("tracker/inbox").onSnapshot(s=>{const dd=(s.exists&&s.data())||{};inboxRows=Array.isArray(dd.rows)?dd.rows:[];inboxPatches=Array.isArray(dd.patches)?dd.patches:[];mergeInbox();},()=>{});
+    db.doc("tracker/applications").onSnapshot(s=>{
+      trows=(s.exists&&Array.isArray((s.data()||{}).rows))?s.data().rows:[];trLoaded=true;setTimeout(mergeInbox,0);setTimeout(()=>syncSheet(false),1500);
+      applied=trows.map(r=>({company:r.company,title:r.title,date:r.date,jobId:r.jobId}));
+      recompute();renderJobs();renderTracker();renderLibrary();
+    },()=>{$("apps").replaceChildren(el("div","card empty","שגיאה בטעינת ההגשות."));});
+    claude.use("sample").then(f=>{sampleFn=f;}).catch(()=>{});
+    db.collection("tailored").onSnapshot(snap=>{tailored={};snap.docs.forEach(d=>tailored[d.id]=d.data());tailoredLoaded=true;renderJobs();if(trows.length)renderTracker();},()=>{});
+    db.doc("config/cvs").onSnapshot(s=>{cvsLoaded=true;cvFacts=(s.exists&&(s.data()||{}).extraFacts)||"";transcript=(s.exists&&(s.data()||{}).transcript)||null;renderTr();applyCvs(s.exists?(s.data()||{}).list:null);renderJobs();},()=>{});
+    db.doc("config/connections").onSnapshot(s=>{conns=(s.exists&&s.data())||{companies:[]};buildConIndex();renderJobs();if(!$("view-studio").classList.contains("hide"))renderAnalysis();},()=>{});
+    db.doc("tracker/other").onSnapshot(s=>{tother=s.exists?s.data():null;},()=>{});
+    db.collection("runs").onSnapshot(snap=>{runs={};snap.docs.forEach(d=>runs[d.id]=d.data());renderAgents();renderKpis();},()=>{});
+  })();
+})();
+
+</script>
+</body>
+</html>
