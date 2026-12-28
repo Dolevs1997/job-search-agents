@@ -428,11 +428,12 @@ textarea{border:1px solid var(--line);border-radius:10px;padding:9px 10px;backgr
   const GROUPS={
     a1:{n:1,name:"מערכות גיוס, FreeHire וסטארטאפים",src:["ats","startups"],run:"ats"},
     a2:{n:2,name:"לוחות דרושים וחברות השמה",src:["boards","agencies"],run:"boards"},
-    a3:{n:3,name:"התראות, טלגרם וקהילות",src:["gmail","telegram"],run:"gmail"},
+    a3:{n:3,name:"טלגרם וקהילות",src:["telegram"],run:"telegram"},
+    a4:{n:4,name:"מיילים ומעקב הגשות",src:["gmail"],run:"gmail"},
     manual:{n:"✎",name:"ידני",src:["manual"]}
   };
   const groupOf=src=>{const s=src||"manual";return Object.keys(GROUPS).find(g=>GROUPS[g].src.includes(s))||"manual";};
-  const SRC_COLORS=["#1e3a8a","#0891b2","#7c3aed","#0ea5e9","#d97706","#dc2626","#64748b"];
+  const SRC_COLORS=["#1e3a8a","#0891b2","#7c3aed","#ea580c","#d97706","#dc2626","#64748b"];
   const STAGES=["חדש","הוגש","משימת בית","ראיון","הצעה","נדחה"];
   const STAGE_COLORS={"חדש":"#94a3b8","הוגש":"#2563eb","משימת בית":"#d97706","ראיון":"#7c3aed","הצעה":"#16a34a","נדחה":"#dc2626"};
   const APP_STAGES=["הוגש","ראיון HR","משימת בית","ראיון טכני","ראיון סופי","הצעה"];

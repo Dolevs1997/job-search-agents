@@ -89,7 +89,8 @@
   store["tailored/demo01"] = { jobId: "demo01", company: "Demo Fintech", title: "Junior Full Stack Developer", cvKey: "fullstack", jd: store["jobs/demo01"].jd, text: TAILORED, createdAt: ago(0.1) };
   store["runs/ats"] = { lastRun: ago(0.2), found: 14, newCount: 2, status: "ok", note: "דמו: 10 חברות נבדקו דרך API" };
   store["runs/boards"] = { lastRun: ago(0.21), found: 9, newCount: 1, status: "ok", note: "דמו: 2 לוחות ו-3 חברות השמה" };
-  store["runs/gmail"] = { lastRun: ago(0.19), found: 6, newCount: 0, status: "ok", note: "דמו: מיילים, טלגרם ומעקב הגשות" };
+  store["runs/telegram"] = { lastRun: ago(0.19), found: 3, newCount: 0, status: "ok", note: "דמו: ערוצי טלגרם ורשימה קהילתית" };
+  store["runs/gmail"] = { lastRun: ago(0.18), found: 6, newCount: 0, status: "ok", note: "דמו: מיילים ומעקב הגשות" };
 
   // --- the small part of the database API that the dashboard uses ---
   const watchers = [];
