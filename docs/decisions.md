@@ -50,6 +50,12 @@ The agents read web pages, Telegram posts and email, any of which could contain 
 
 These limits are written in the prompts. They reduce risk but are not a hard technical barrier, which is why the agents also have few connectors.
 
+## 8. Comeet through the company's own site
+
+**Problem:** many Israeli companies recruit through Comeet, and the agent skipped them. Comeet's API needs a token for each company, and its hosted job pages are empty without JavaScript. They even say there are no open positions when there are.
+
+**Now:** freehire.me and web search find the jobs, and the company's own careers site proves they are open. Companies whose own site is also unreadable stay unverified.
+
 ## Known limits
 
 - Sites that need JavaScript often can't be read, so some postings stay unverified or are skipped.
