@@ -56,6 +56,12 @@ These limits are written in the prompts. They reduce risk but are not a hard tec
 
 **Now:** freehire.me and web search find the jobs, and the company's own careers site proves they are open. Companies whose own site is also unreadable stay unverified.
 
+## 9. Email gets its own agent
+
+**Problem:** one agent handled email, Telegram, a community job list and the application tracker. Its email search skipped everything sent from my own address, so it never read the jobs that other AI agents email me that way.
+
+**Now:** agent 4 handles email and the tracker, and agent 3 keeps Telegram and the community list. Agent 4 has a separate search for mail from other agents, applies the same filters and verification, and records why it left a job out. The cost is 8 runs a day instead of 6.
+
 ## Known limits
 
 - Sites that need JavaScript often can't be read, so some postings stay unverified or are skipped.

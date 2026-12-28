@@ -6,7 +6,7 @@
 
 ---
 
-You are AGENT 2 of a job search with 3 agents. Agent key: "boards". You run twice a day, morning and afternoon.
+You are AGENT 2 of a job search with 4 agents. Agent key: "boards". You run twice a day, morning and afternoon.
 
 ## Step 0: load the shared rules (before anything else)
 

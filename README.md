@@ -1,6 +1,6 @@
 # Job Search Agents
 
-Three scheduled AI agents that find junior developer jobs in Israel, check at the source that each one is still open, score it against my CV, and update a shared dashboard.
+Four scheduled AI agents that find junior developer jobs in Israel, check at the source that each one is still open, score it against my CV, and update a shared dashboard.
 
 Built with Claude. The dashboard interface is in Hebrew.
 
@@ -13,13 +13,15 @@ flowchart LR
   subgraph Sources
     S1[ATS APIs<br>startup lists]
     S2[Job boards<br>agencies]
-    S3[Gmail alerts<br>Telegram]
+    S3[Telegram<br>community job list]
+    S4[Gmail alerts<br>other agents' emails]
   end
   S1 --> A1[Agent 1]
   S2 --> A2[Agent 2]
   S3 --> A3[Agent 3]
-  R[(Shared rules)] -.-> A1 & A2 & A3
-  A1 & A2 & A3 --> F{Filter, verify,<br>score}
+  S4 --> A4[Agent 4]
+  R[(Shared rules)] -.-> A1 & A2 & A3 & A4
+  A1 & A2 & A3 & A4 --> F{Filter, verify,<br>score}
   F -->|open and relevant| DB[(Jobs database)]
   DB --> D[Dashboard]
   F -->|verified, 75+| E[Summary email]
@@ -40,13 +42,14 @@ The agents never apply to jobs, log in to sites or message anyone.
 |---|---|---|
 | [1. Hiring systems and startups](agents/agent-1-ats.md) | Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Comeet, freehire.me | Sun–Thu, twice a day |
 | [2. Job boards and agencies](agents/agent-2-boards.md) | Drushim, AllJobs, JobMaster, Jobnet, TechMap, recruiting agencies | Sun–Thu, twice a day |
-| [3. Email, Telegram, tracking](agents/agent-3-inbox.md) | Gmail alerts, public Telegram channels, application updates | Sun–Thu, twice a day |
+| [3. Telegram and community list](agents/agent-3-telegram.md) | Public Telegram channels, a community job list | Sun–Thu, twice a day |
+| [4. Email and tracking](agents/agent-4-email.md) | Gmail alerts, jobs emailed by other agents, application updates | Sun–Thu, twice a day |
 
-All three follow the same [shared rules](agents/shared-rules.md).
+All four follow the same [shared rules](agents/shared-rules.md).
 
 ## What I learned from running it
 
-- **Six agents became three.** Two of them found nothing useful, so I merged their sources. Runs went from 24 to 6 a day.
+- **Six agents became three.** Two of them found nothing useful, so I merged their sources. Runs went from 24 to 6 a day. Email later got its own agent again, which makes 8.
 - **Verification needed real proof.** Early on, five of seven emailed jobs were already closed.
 - **Filters come before scores.** Scoring alone still let through jobs with the wrong stack or too much required experience.
 
@@ -76,7 +79,7 @@ CV tailoring calls Claude, so in the demo it shows one prepared example.
 1. Install the skill in [`skill/job-search-dashboard`](skill/job-search-dashboard/SKILL.md) in Claude.
 2. Ask Claude to build a job-search dashboard with agents, and answer its questions.
 
-You need artifacts with a database, scheduled tasks and a Gmail connection. The skill creates the original six-agent layout; the prompts in `agents/` are the later three-agent version.
+You need artifacts with a database, scheduled tasks and a Gmail connection. The skill creates the original six-agent layout; the prompts in `agents/` are the later four-agent version.
 
 ## Repository
 
