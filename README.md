@@ -38,7 +38,7 @@ The agents never apply to jobs, log in to sites or message anyone.
 
 | Agent | Sources | Schedule |
 |---|---|---|
-| [1. Hiring systems and startups](agents/agent-1-ats.md) | Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, freehire.me | Sun–Thu, twice a day |
+| [1. Hiring systems and startups](agents/agent-1-ats.md) | Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Comeet, freehire.me | Sun–Thu, twice a day |
 | [2. Job boards and agencies](agents/agent-2-boards.md) | Drushim, AllJobs, JobMaster, Jobnet, TechMap, recruiting agencies | Sun–Thu, twice a day |
 | [3. Email, Telegram, tracking](agents/agent-3-inbox.md) | Gmail alerts, public Telegram channels, application updates | Sun–Thu, twice a day |
 

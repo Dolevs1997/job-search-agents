@@ -54,8 +54,10 @@ Accepted proof, from this run only:
 | Ashby | `https://api.ashbyhq.com/posting-api/job-board/<org>` lists the job id |
 | Workable | `https://apply.workable.com/api/v1/widget/accounts/<account>` lists it |
 | SmartRecruiters | `https://api.smartrecruiters.com/v1/companies/<company>/postings/<id>` returns it |
+| Comeet | The company's own careers site shows the posting, or its current list of openings includes the same position uid and title |
 | Any other site | The posting page shows this job's own title, its requirements, and a way to apply |
 
+- **Comeet pages:** a `comeet.com/jobs/...` page proves nothing in either direction. Without JavaScript it always says "We don't have any open positions at this time", even for an open job. Closed means the position is missing from a full list on the company's own site. A partial list ("Load more") that lacks it, or a stored copy more than 24 hours old, is unverified.
 - **Closed:** 404, "job removed", a general list of openings, a careers home page, or a different title.
 - **Unverified:** no proof either way (blocked, script-only page, timeout). Unverified and closed jobs are never emailed. A job-board post that cannot be loaded at all is not stored.
 - Every open job gets `verifiedAt` and `verifiedHow`.
